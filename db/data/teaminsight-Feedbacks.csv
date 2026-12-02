@@ -1,0 +1,9 @@
+ID,employee_ID,sender,content,type
+88000000-0000-0000-0000-000000000001,c1000000-0000-0000-0000-000000000002,Rafael Almeida,Excelente condução na arquitetura do frontend Fiori e apoio constante ao time nas dúvidas de OData.,POSITIVE
+88000000-0000-0000-0000-000000000002,c1000000-0000-0000-0000-000000000003,Mariana Costa,Ótimo refinamento das histórias da sprint; os critérios de aceite claros aceleraram muito o desenvolvimento.,POSITIVE
+88000000-0000-0000-0000-000000000003,c1000000-0000-0000-0000-000000000004,Anônimo,Seria muito bom compartilharmos os cenários de teste antes do início da codificação para evitar retrabalho.,ANONYMOUS
+88000000-0000-0000-0000-000000000004,c1000000-0000-0000-0000-000000000001,Gabriel Santos,Obrigado pela disponibilidade rápida na revisão da modelagem CDS e otimização das queries.,POSITIVE
+88000000-0000-0000-0000-000000000005,c1000000-0000-0000-0000-000000000007,Lucas Mendes,Podemos quebrar as tarefas maiores de UI5 em subentregas menores para facilitar o acompanhamento diário.,CONSTRUCTIVE
+88000000-0000-0000-0000-000000000006,c1000000-0000-0000-0000-000000000005,Camila Ferreira,Os indicadores consolidados ficaram super claros e ajudaram muito na reunião executiva.,POSITIVE
+88000000-0000-0000-0000-000000000007,c1000000-0000-0000-0000-000000000008,Ana Ribeiro,A automação da esteira BTP economizou horas da equipe nesta release. Parabéns!,POSITIVE
+88000000-0000-0000-0000-000000000008,c1000000-0000-0000-0000-000000000009,Rafael Almeida,Ótima evolução nas entregas de CAP! Continue documentando os endpoints no README do serviço.,CONSTRUCTIVE

@@ -1,0 +1,11 @@
+ID,name,category,description
+33000000-0000-0000-0000-000000000001,SAP CAP / Node.js,HARD_SKILL,"Modelagem CDS, serviços OData V2/V4 e extensões customizadas"
+33000000-0000-0000-0000-000000000002,SAPUI5 / Fiori Elements,HARD_SKILL,Desenvolvimento de aplicações responsivas e SmartControls
+33000000-0000-0000-0000-000000000003,SAP ABAP / S/4HANA,HARD_SKILL,"RAP, BOPF, CDS Views e integrações ERP"
+33000000-0000-0000-0000-000000000004,SAP HANA Cloud & SQL,HARD_SKILL,"Otimização de queries, views analíticas e HDI containers"
+33000000-0000-0000-0000-000000000005,Automação de Testes (wdi5),HARD_SKILL,Testes ponta a ponta para aplicações SAPUI5
+33000000-0000-0000-0000-000000000006,Comunicação Assertiva,SOFT_SKILL,Clareza na facilitação de cerimônias e alinhamento com stakeholders
+33000000-0000-0000-0000-000000000007,Liderança Técnica & Mentoria,SOFT_SKILL,Desenvolvimento de pares e tomada de decisão arquitetural
+33000000-0000-0000-0000-000000000008,Resolução de Problemas,SOFT_SKILL,Diagnóstico estruturado de incidentes e gargalos
+33000000-0000-0000-0000-000000000009,Inglês Técnico,LANGUAGE,"Leitura de documentação SAP, suporte global e escrita técnica"
+33000000-0000-0000-0000-000000000010,Logística & Supply Chain,DOMAIN,"Processos de transporte, frete e gestão de pedidos"

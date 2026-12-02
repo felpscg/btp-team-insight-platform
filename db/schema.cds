@@ -16,6 +16,16 @@ type GenderType        : Integer enum {
     Other = 3 @title: 'Outro';
 }
 
+type TaskStatus : Integer enum {
+    Backlog    = 1 @title: 'Backlog';
+    Todo       = 2 @title: 'A Fazer';
+    InProgress = 3 @title: 'Em Andamento';
+    InReview   = 4 @title: 'Em Revisão';
+    Blocked    = 5 @title: 'Bloqueado';
+    Done       = 6 @title: 'Concluído';
+    Canceled   = 7 @title: 'Cancelado';
+}
+
 type ProjectStatus     : Integer enum {
     Planned = 1   @title: 'Planejado';
     Active = 2    @title: 'Ativo';
@@ -104,12 +114,16 @@ entity Teams : cuid, managed {
     description : String(100)              @title: 'Descrição';
     area        : Association to AreaTeams @title: 'Área';
     leader      : Association to Users     @title: 'Líder da Equipe';
+    isActive    : Boolean default true     @title: 'Equipe Ativa?';
 
     members     : Composition of many TeamMembers
                       on members.team = $self
                                            @title: 'Membros';
     surveys     : Association to many Surveys
                       on surveys.team = $self;
+    goals       : Composition of many TeamGoals
+                      on goals.team = $self
+                                           @title: 'Metas da Equipe';
 }
 
 entity TeamMembers : cuid, managed {
@@ -120,7 +134,8 @@ entity TeamMembers : cuid, managed {
 }
 
 entity Projects : cuid, managed {
-    name        : String(100)             @title: 'Nome do Projeto'  @assert.unique;
+    code        : String(20)              @title: 'Código do Projeto'  @assert.unique;
+    name        : String(100)             @title: 'Nome do Projeto'    @assert.unique;
     description : String                  @title: 'Descrição';
     status      : ProjectStatus default 1 @title: 'Status do Projeto';
     startDate   : Date                    @title: 'Data de Início';
@@ -134,6 +149,9 @@ entity Projects : cuid, managed {
     tasks       : Composition of many Tasks
                       on tasks.project = $self
                                           @title: 'Tarefas do Projeto';
+    metrics     : Composition of many TechnicalMetrics
+                      on metrics.project = $self
+                                          @title: 'Métricas Técnicas';
 }
 
 entity Allocations : cuid, managed {
@@ -163,21 +181,21 @@ entity Skills : cuid, managed {
 }
 
 entity UserSkills : cuid, managed {
-    user        : Association to Users  @title: 'Colaborador';
-    skill       : Association to Skills @title: 'Competência';
-    proficiency : FibonacciLevel        @title: 'Nível de Proficiência';
-    lastUpdated : Date                  @title: 'Última Atualização';
+    user                : Association to Users  @title: 'Colaborador';
+    skill               : Association to Skills @title: 'Competência';
+    proficiency         : FibonacciLevel        @title: 'Nível Atual';
+    previousProficiency : FibonacciLevel        @title: 'Nível Anterior';
+    lastUpdated         : Date                  @title: 'Última Atualização';
 }
 
 
 // ==========================
 // TAREFAS E WORKFLOW (AGILE)
 // ==========================
-
+/////////////Removed the duplicate TaskStatus definition here since it was already defined above.
 entity TaskStatuses : cuid, managed {
-    code  : String(20) @title: 'Código do Status';
+    code  :FibonacciLevel @title: 'Código do Status';
     label : String(50) @title: 'Nome (Ex: Em Andamento)';
-    order : Integer    @title: 'Ordem de Exibição';
 }
 
 entity TaskTags : cuid, managed {
@@ -186,25 +204,26 @@ entity TaskTags : cuid, managed {
 }
 
 entity Tasks : cuid, managed {
-    title       : String(150)                 @title: 'Título da Tarefa';
-    description : String                      @title: 'Descrição Detalhada';
-    status      : Association to TaskStatuses @title: 'Status Atual';
-    priority    : FibonacciLevel              @title: 'Prioridade';
-    complexity  : FibonacciLevel              @title: 'Complexidade (Pontos)';
-    dueDate     : DateTime                    @title: 'Prazo de Entrega';
-    project     : Association to Projects     @title: 'Projeto Relacionado';
-    assignedTo  : Association to Users        @title: 'Atribuído Para';
+    title       : String(150)             @title: 'Título da Tarefa';
+    description : String                  @title: 'Descrição Detalhada';
+    status      : TaskStatus default 2    @title: 'Status Atual';
+    priority    : FibonacciLevel          @title: 'Prioridade';
+    complexity  : FibonacciLevel          @title: 'Complexidade (Pontos)';
+    dueDate     : DateTime                @title: 'Prazo de Entrega';
+    startedAt   : DateTime                @title: 'Data de Início Real';
+    completedAt : DateTime                @title: 'Data de Conclusão Real';
+    project     : Association to Projects @title: 'Projeto Relacionado';
+    assignedTo  : Association to Users    @title: 'Atribuído Para';
 
-    // Composições
     comments    : Composition of many TaskComments
                       on comments.task = $self
-                                              @title: 'Comentários';
+                                          @title: 'Comentários';
     tags        : Composition of many TaskTagMap
                       on tags.task = $self
-                                              @title: 'Tags Vinculadas';
+                                          @title: 'Tags Vinculadas';
     history     : Composition of many TaskStatusHistory
                       on history.task = $self
-                                              @title: 'Histórico de Alterações';
+                                          @title: 'Histórico de Alterações';
 }
 
 entity TaskComments : cuid, managed {
@@ -299,4 +318,64 @@ entity Feedbacks : cuid, managed {
     sender   : String(100)          @title: 'Remetente (Autor do Feedback)';
     content  : String(500)          @title: 'Conteúdo do Feedback';
     type     : FeedbackType         @title: 'Tipo de Feedback';
+}
+// ==========================
+// DIRETRIZES E BOAS PRÁTICAS (RF02)
+// ==========================
+
+type GuidelineCategory : String(30) enum {
+    CodeQuality  = 'CODE_QUALITY'  @title: 'Qualidade de Código';
+    Architecture = 'ARCHITECTURE'  @title: 'Arquitetura & Padrões';
+    DevOps       = 'DEVOPS'        @title: 'DevOps & CI/CD';
+    Security     = 'SECURITY'      @title: 'Segurança & Governança';
+    AgileProcess = 'AGILE_PROCESS' @title: 'Processos Ágeis';
+}
+
+entity Guidelines : cuid, managed {
+    title       : String(150)          @title: 'Título da Diretriz';
+    category    : GuidelineCategory    @title: 'Categoria';
+    owner       : Association to Users @title: 'Responsável';
+    lastUpdated : Date                 @title: 'Última Atualização';
+    description : String(1000)         @title: 'Descrição';
+    fileName    : String(150)          @title: 'Nome do Arquivo';
+    mediaType   : String(100)          @Core.IsMediaType: true;
+    content     : LargeBinary          @Core.MediaType: mediaType
+                                       @Core.ContentDisposition.Filename: fileName
+                                       @title: 'Documento Relacionado';
+    documentUrl : String(500)          @title: 'Link Externo (Opcional)';
+}
+
+
+// ==========================
+// DESEMPENHO TÉCNICO E METAS (RF04 & RF09)
+// ==========================
+
+entity TechnicalMetrics : cuid, managed {
+    project            : Association to Projects @title: 'Projeto';
+    referencePeriod    : String(30)              @title: 'Período (Ex: Outubro de 2026)';
+    periodDate         : Date                    @title: 'Data de Referência';
+
+    // Indicadores técnicos x meta
+    testCoveragePct    : Decimal(5, 2)           @title: 'Cobertura de Testes (%)';
+    testCoverageTarget : Decimal(5, 2) default 80.00 @title: 'Meta Cobertura (%)';
+
+    buildOnTimePct     : Decimal(5, 2)           @title: 'Build Dentro da Meta (%)';
+    buildTargetPct     : Decimal(5, 2) default 85.00 @title: 'Meta Build (%)';
+
+    stabilityPct       : Decimal(5, 2)           @title: 'Estabilidade (%)';
+
+    prodDefectsCount   : Integer                 @title: 'Defeitos em Produção';
+    prodDefectsMax     : Integer default 5       @title: 'Meta Máx. Defeitos';
+
+    avgBuildMinutes    : Decimal(5, 2)           @title: 'Tempo Médio de Build (min)';
+    maxBuildMinutes    : Decimal(5, 2) default 5.00 @title: 'Meta Tempo Build (min)';
+}
+
+entity TeamGoals : cuid, managed {
+    team             : Association to Teams @title: 'Equipe';
+    period           : String(30)           @title: 'Período (Ex: 3º Trimestre 2026)';
+    periodDate       : Date                 @title: 'Data de Referência';
+    targetDeliveries : Integer              @title: 'Objetivos Planejados';
+    actualDeliveries : Integer              @title: 'Entregas Realizadas';
+    achievedPct      : Decimal(5, 2)        @title: 'Objetivos Atingidos (%)';
 }

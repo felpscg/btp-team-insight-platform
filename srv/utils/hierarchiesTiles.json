@@ -271,7 +271,7 @@
             "group": "_group1",
             "size": "1x1",
             "entity": "Tasks",
-            "initiallyVisibleFields": "title,priority,status_ID,dueDate,assignedTo_ID",
+            "initiallyVisibleFields": "title,priority,status,dueDate,assignedTo_ID",
             "ignoreFieldsList": "ID,createdAt,createdBy,updatedAt,updatedBy",
             "routeId": "2"
         },
@@ -432,6 +432,16 @@
             "initiallyVisibleFields": "employee_ID,sender,type",
             "ignoreFieldsList": "ID,createdAt,createdBy,updatedAt,updatedBy",
             "routeId": "2"
+        },
+        {
+            "idKey": "24",
+            "title": "Documentação de Boas Práticas",
+            "subtitle": "Repositório de Conhecimento",
+            "footer": "Wiki",  
+            "label": "Wiki",
+            "routes": null,
+            "state": "Enabled",
+            "icon": "sap-icon://document"
         }
     ]
 }

@@ -114,6 +114,25 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
                 // oObjectPageSubSection.addBlock(oGenericTile);
             });
         },
+        // onNavWeeklyPulse: function () {
+        //     this._navTo("RouteWeeklyPulse", "weekly-pulse");
+        // },
+        onOpenWeeklyPulse: function () {
+            this.getOwnerComponent().getRouter().navTo("RouteWeeklyPulse");
+        },
+        onOpenAnalytics: function () {
+            this.getOwnerComponent().getRouter().navTo("RouteAnalytics");
+        },
+        _onNavBack: function (sPath) {
+            var oHistory = sap.ui.core.routing.History.getInstance();
+            var sPreviousHash = oHistory.getPreviousHash();
+
+            if (sPreviousHash !== undefined) {
+                window.history.go(-1);
+            } else {
+                this.navTo(sPath);
+            }
+        },
         onTilePress(oEvent) {
             const oTile = oEvent.getSource();
             let sRoute = oTile.data().route;

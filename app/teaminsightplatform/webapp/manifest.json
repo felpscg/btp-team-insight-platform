@@ -20,13 +20,24 @@
         "uri": "/odata/v2/main/",
         "type": "OData",
         "settings": {
-          "annotations": []
+          "odataVersion": "2.0",
+          "annotations": [
+            "annotation"
+          ]
+        }
+      },
+      "annotation": {
+        "type": "ODataAnnotation",
+        "uri": "utils/annotation.xml",
+        "settings": {
+          "localUri": "utils/annotation.xml"
         }
       },
       "actionService": {
         "uri": "/odata/v2/user/",
         "type": "OData",
         "settings": {
+          "odataVersion": "2.0",
           "annotations": []
         }
       },
@@ -71,7 +82,11 @@
       "minUI5Version": "1.149.0",
       "libs": {
         "sap.m": {},
-        "sap.ui.core": {}
+    "sap.ui.core": {},
+    "sap.ui.comp": {},
+    "sap.f": {},
+    "sap.ui.unified": {},
+    "sap.viz": {}
       }
     },
     "contentDensities": {
@@ -89,12 +104,16 @@
         "dataSource": "basePage"
       },
       "": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
         "dataSource": "mainService",
         "preload": true,
         "settings": {
           "operationMode": "Server",
           "autoExpandSelect": true,
-          "earlyRequests": true
+          "earlyRequests": true,
+          "defaultBindingMode": "TwoWay",
+          "defaultCountMode": "Inline",
+          "useBatch": true
         }
       },
       "actionService": {
@@ -148,11 +167,18 @@
         },
         {
           "name": "RouteAnalytics",
-          "pattern": ":?query:",
+          "pattern": "analytics",
           "target": [
             "TargetAnalytics"
           ]
-        }
+        },
+        {
+    "name": "RouteWeeklyPulse",
+    "pattern": "weekly-pulse",
+    "target": [
+      "TargetWeeklyPulse"
+    ]
+  }
       ],
       "targets": {
         "TargetView": {
@@ -170,6 +196,10 @@
         "TargetAnalytics": {
           "id": "Analytics",
           "name": "Analytics"
+        },
+        "TargetWeeklyPulse": {
+          "id": "WeeklyPulse",
+          "name": "WeeklyPulse"
         }
       }
     },

@@ -14,7 +14,18 @@
                     </heading>
                     <snappedTitleOnMobile>
                         <m:Title text="Feedback"/>
-                    </snappedTitleOnMobile>
+                    </snappedTitleOnMobile><actions>
+                        <m:Button
+                            text="Pulso Semanal"
+                            icon="sap-icon://electrocardiogram"
+                            type="Emphasized"
+                            press=".onOpenWeeklyPulse" />
+                        <m:Button
+                            text="Analytics"
+                            icon="sap-icon://business-objects-experience"
+                            type="Transparent"
+                            press=".onOpenAnalytics" />
+                    </actions>
                 </ObjectPageDynamicHeaderTitle>
             </headerTitle>
             <headerContent>

@@ -1,0 +1,6 @@
+ID,eventType,title,description,startDate,endDate,user_ID,project_ID,notes
+56000000-0000-0000-0000-000000000001,1,Aniversário - Lucas Mendes,Celebração de aniversário do PO da squad Produto Digital,2026-11-05,2026-11-05,c1000000-0000-0000-0000-000000000003,,Enviar mensagem no canal da equipe
+56000000-0000-0000-0000-000000000002,3,Ciclo de Avaliação Q4,Acompanhamento trimestral de PDI e metas técnicas,2026-12-05,2026-12-12,c1000000-0000-0000-0000-000000000002,11000000-0000-0000-0000-000000000001,Preparar evidências de entregas da sprint
+56000000-0000-0000-0000-000000000003,4,Review & Demo Geral,Apresentação dos resultados das squads do semestre,2026-12-18,2026-12-18,c1000000-0000-0000-0000-000000000001,11000000-0000-0000-0000-000000000002,Evento aberto para toda a área de engenharia
+56000000-0000-0000-0000-000000000004,2,5 Anos de Empresa - Rafael Almeida,Aniversário de tempo de casa na companhia,2026-03-01,2026-03-01,c1000000-0000-0000-0000-000000000001,,Reconhecimento no Town Hall
+56000000-0000-0000-0000-000000000005,5,Workshop SAP BTP & CAP,Sessão prática de boas práticas OData e Fiori,2026-12-10,2026-12-10,c1000000-0000-0000-0000-000000000002,11000000-0000-0000-0000-000000000001,Gravação disponível na base de conhecimento

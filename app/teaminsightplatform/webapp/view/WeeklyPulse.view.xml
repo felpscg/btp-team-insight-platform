@@ -1,0 +1,227 @@
+<mvc:View
+    controllerName="com.teaminsightplatform.controller.WeeklyPulse"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:form="sap.ui.layout.form"
+    displayBlock="true"
+    height="100%"
+    busyIndicatorDelay="0">
+
+    <f:DynamicPage
+        id="weeklyPulsePage"
+        busy="{pulse>/busy}"
+        showFooter="{= ${pulse>/selectedTab} === 'pulse' }">
+
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="Pulso Semanal &amp; Cultura" />
+                </f:heading>
+                <f:snappedContent>
+                    <Text text="{pulse>/activeSurvey/title}" />
+                </f:snappedContent>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <!-- Barra de contexto: Quem está respondendo e qual Pesquisa Semanal está ativa -->
+        <f:header>
+            <f:DynamicPageHeader pinnable="true">
+                <HBox wrap="Wrap" alignItems="End" class="sapUiSmallMarginBottom">
+                    <VBox class="sapUiMediumMarginEnd sapUiTinyMarginBottom" width="280px">
+                        <Label text="Colaborador (Você)" required="true" />
+                        <ComboBox
+                            id="currentUserCombo"
+                            width="100%"
+                            placeholder="Selecione seu usuário..."
+                            selectedKey="{pulse>/currentUserId}"
+                            selectionChange=".onUserChange"
+                            items="{/Users}">
+                            <core:ListItem key="{ID}" text="{name}" additionalText="{email}" />
+                        </ComboBox>
+                    </VBox>
+
+                    <VBox class="sapUiMediumMarginEnd sapUiTinyMarginBottom" width="320px">
+                        <Label text="Pesquisa Semanal Ativa" />
+                        <Select
+                            id="surveySelect"
+                            width="100%"
+                            selectedKey="{pulse>/selectedSurveyId}"
+                            change=".onSurveyChange"
+                            items="{pulse>/surveys}">
+                            <core:Item key="{pulse>ID}" text="{pulse>title}" />
+                        </Select>
+                    </VBox>
+                </HBox>
+            </f:DynamicPageHeader>
+        </f:header>
+
+        <f:content>
+            <IconTabBar
+                id="pulseTabBar"
+                selectedKey="{pulse>/selectedTab}"
+                select=".onTabSelect"
+                expandable="false"
+                class="sapUiResponsiveContentPadding">
+
+                <items>
+                    <!-- ABA 1: CHECK-IN DE HUMOR + PERGUNTAS DA SEMANA -->
+                    <IconTabFilter key="pulse" icon="sap-icon://electrocardiogram" text="Check-in Semanal">
+                        <VBox width="100%" class="sapUiSmallMarginTop">
+
+                            <!-- Bloco 1: Termômetro de Humor (TeamCheckins) -->
+                            <Panel
+                                headerText="1. Como você está se sentindo nesta semana?"
+                                expandable="false"
+                                class="sapUiMediumMarginBottom">
+                                <content>
+                                    <VBox class="sapUiSmallMargin">
+                                        <Label text="Nível de Energia / Humor (Escala Fibonacci)" required="true" class="sapUiTinyMarginBottom" />
+                                        <SegmentedButton
+                                            id="moodSegmented"
+                                            selectedKey="{pulse>/checkin/mood}"
+                                            width="100%"
+                                            class="sapUiSmallMarginBottom">
+                                            <items>
+                                                <SegmentedButtonItem key="1" text="1 - Muito Baixo" />
+                                                <SegmentedButtonItem key="2" text="2 - Baixo" />
+                                                <SegmentedButtonItem key="3" text="3 - Médio" />
+                                                <SegmentedButtonItem key="5" text="5 - Alto" />
+                                                <SegmentedButtonItem key="8" text="8 - Muito Alto" />
+                                                <SegmentedButtonItem key="13" text="13 - Excelente" />
+                                                <SegmentedButtonItem key="21" text="21 - Incrível" />
+                                            </items>
+                                        </SegmentedButton>
+
+                                        <Label text="Quer compartilhar o motivo? (Opcional)" class="sapUiTinyMarginTop" />
+                                        <TextArea
+                                            value="{pulse>/checkin/comment}"
+                                            rows="2"
+                                            width="100%"
+                                            placeholder="Ex: Semana produtiva com entrega da sprint, mas muitos chamados..." />
+                                    </VBox>
+                                </content>
+                            </Panel>
+
+                            <!-- Bloco 2: Perguntas Dinâmicas da Pesquisa (Surveys -> Questions) -->
+                            <Panel
+                                headerText="{= '2. Perguntas da Semana' + (${pulse>/activeSurvey/title} ? ': ' + ${pulse>/activeSurvey/title} : '') }"
+                                expandable="false">
+                                <content>
+                                    <VBox class="sapUiSmallMargin">
+                                        <Text
+                                            text="{pulse>/activeSurvey/description}"
+                                            visible="{= !!${pulse>/activeSurvey/description} }"
+                                            class="sapUiSmallMarginBottom" />
+
+                                        <!-- Container preenchido dinamicamente pelo Controller -->
+                                        <VBox id="dynamicQuestionsContainer" width="100%" />
+                                    </VBox>
+                                </content>
+                            </Panel>
+
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- ABA 2: FEEDBACK CONTÍNUO / RECONHECIMENTO (Feedbacks) -->
+                    <IconTabFilter key="feedback" icon="sap-icon://collaborate" text="Enviar Feedback &amp; Mural">
+                        <VBox width="100%" class="sapUiSmallMarginTop">
+
+                            <Panel headerText="Reconhecer ou dar feedback a um colega" class="sapUiMediumMarginBottom">
+                                <content>
+                                    <form:SimpleForm
+                                        editable="true"
+                                        layout="ResponsiveGridLayout"
+                                        labelSpanL="3"
+                                        labelSpanM="3"
+                                        columnsL="1"
+                                        columnsM="1">
+                                        <form:content>
+                                            <Label text="Para quem?" required="true" />
+                                            <ComboBox
+                                                width="100%"
+                                                placeholder="Selecione o colega..."
+                                                selectedKey="{pulse>/newFeedback/employee_ID}"
+                                                items="{/Users}">
+                                                <core:ListItem key="{ID}" text="{name}" />
+                                            </ComboBox>
+
+                                            <Label text="Tipo de Feedback" required="true" />
+                                            <SegmentedButton selectedKey="{pulse>/newFeedback/type}">
+                                                <items>
+                                                    <SegmentedButtonItem key="POSITIVE" icon="sap-icon://thumb-up" text="Positivo / Kudos" />
+                                                    <SegmentedButtonItem key="CONSTRUCTIVE" icon="sap-icon://lightbulb" text="Construtivo" />
+                                                    <SegmentedButtonItem key="ANONYMOUS" icon="sap-icon://hide" text="Anônimo" />
+                                                </items>
+                                            </SegmentedButton>
+
+                                            <Label text="Mensagem" required="true" />
+                                            <TextArea
+                                                value="{pulse>/newFeedback/content}"
+                                                rows="4"
+                                                maxLength="500"
+                                                showExceededText="true"
+                                                width="100%"
+                                                placeholder="Descreva a situação, o comportamento e o impacto positivo..." />
+
+                                            <Label text="" />
+                                            <Button
+                                                text="Enviar Feedback"
+                                                type="Emphasized"
+                                                icon="sap-icon://paper-plane"
+                                                press=".onSendFeedback"
+                                                width="200px" />
+                                        </form:content>
+                                    </form:SimpleForm>
+                                </content>
+                            </Panel>
+
+                            <!-- Mural de Feedbacks Recentes -->
+                            <Panel headerText="Últimos Feedbacks Registrados">
+                                <content>
+                                    <List
+                                        id="feedbackFeedList"
+                                        noDataText="Nenhum feedback registrado ainda."
+                                        items="{
+                                            path: '/Feedbacks',
+                                            parameters: { expand: 'employee' },
+                                            sorter: { path: 'createdAt', descending: true }
+                                        }">
+                                        <FeedListItem
+                                            sender="{= ${type} === 'ANONYMOUS' ? 'Anônimo' : (${sender} || 'Colega') }"
+                                            info="{= 'Para: ' + (${employee/name} || 'Colaborador') + ' • ' + ${type} }"
+                                            timestamp="{
+                                                path: 'createdAt',
+                                                type: 'sap.ui.model.type.DateTime',
+                                                formatOptions: { style: 'medium' }
+                                            }"
+                                            text="{content}"
+                                            icon="{= ${type} === 'POSITIVE' ? 'sap-icon://thumb-up' : (${type} === 'ANONYMOUS' ? 'sap-icon://hide' : 'sap-icon://lightbulb') }" />
+                                    </List>
+                                </content>
+                            </Panel>
+
+                        </VBox>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </f:content>
+
+        <f:footer>
+            <OverflowToolbar>
+                <ToolbarSpacer />
+                <Button
+                    text="Limpar Respostas"
+                    type="Transparent"
+                    press=".onResetPulse" />
+                <Button
+                    text="Enviar Check-in Semanal"
+                    type="Emphasized"
+                    icon="sap-icon://complete"
+                    press=".onSubmitWeeklyPulse" />
+            </OverflowToolbar>
+        </f:footer>
+
+    </f:DynamicPage>
+</mvc:View>

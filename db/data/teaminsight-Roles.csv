@@ -1,0 +1,7 @@
+ID,name,description
+a1000000-0000-0000-0000-000000000001,Tech Lead,"Liderança técnica, revisão de arquitetura e mentoria da squad"
+a1000000-0000-0000-0000-000000000002,Desenvolvedor Full Stack,Desenvolvimento SAP CAP (Node.js) e SAPUI5 / Fiori
+a1000000-0000-0000-0000-000000000003,Product Owner,"Gestão de backlog, discovery e priorização de valor"
+a1000000-0000-0000-0000-000000000004,QA Engineer,"Automação de testes, qualidade e validação de entregas"
+a1000000-0000-0000-0000-000000000005,Engenheiro de Dados,"Pipelines analíticos, modelagem HANA e indicadores"
+a1000000-0000-0000-0000-000000000006,UX/UI Designer,"Prototipação Fiori Horizon, pesquisa e experiência do usuário"

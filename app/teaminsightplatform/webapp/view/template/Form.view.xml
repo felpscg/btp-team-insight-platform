@@ -8,16 +8,6 @@
 	busyIndicatorDelay="0"
 	xmlns:f="sap.f"
 >
-
-
-
-
-
-
-
-
-
-
 <!-- {= ${contentPage>/showFooter} } -->
 	<f:DynamicPage busy="{= ${contentPage>/busy} }" showFooter="true">
 		<f:title>

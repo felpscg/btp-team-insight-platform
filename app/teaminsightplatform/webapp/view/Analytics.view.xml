@@ -1,0 +1,450 @@
+<mvc:View
+    controllerName="com.teaminsightplatform.controller.Analytics"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:core="sap.ui.core"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    displayBlock="true">
+
+    <f:DynamicPage id="analyticsPage" headerExpanded="true" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <HBox alignItems="Center">
+                        <Button
+                            icon="sap-icon://nav-back"
+                            type="Transparent"
+                            tooltip="Voltar"
+                            press=".onNavBack"
+                            class="sapUiTinyMarginEnd"/>
+                        <Title text="Painel Analítico &amp; Indicadores Gerenciais" level="H2"/>
+                    </HBox>
+                </f:heading>
+                <f:actions>
+                    <Button
+                        text="Atualizar Dados"
+                        icon="sap-icon://refresh"
+                        type="Emphasized"
+                        press=".onRefresh"/>
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+
+        <f:content>
+            <IconTabBar
+                id="analyticsTabBar"
+                expandable="false"
+                stretchContentHeight="false"
+                select=".onTabSelect"
+                class="sapUiNoContentPadding">
+                <items>
+
+                    <!-- ========================================================= -->
+                    <!-- ABA 1: VISÃO CONSOLIDADA (RF18)                           -->
+                    <!-- ========================================================= -->
+                    <IconTabFilter key="consolidated" text="Visão Consolidada" icon="sap-icon://business-objects-experience">
+                        <VBox class="sapUiSmallMargin">
+                            <!-- Cards de KPI -->
+                            <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                                <GenericTile header="Projetos Ativos" subheader="Em execução" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent footer="Total: {analytics>/consolidated/totalProjects} projetos">
+                                        <NumericContent value="{analytics>/consolidated/activeProjects}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+
+                                <GenericTile header="Entregas no Prazo" subheader="RF03 / RF05" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent unit="%" footer="Lead time médio: {analytics>/consolidated/avgLeadTimeDays} dias">
+                                        <NumericContent value="{analytics>/consolidated/onTimeRate}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+
+                                <GenericTile header="Clima das Equipes" subheader="Média Fibonacci (RF06)" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent unit="pts" footer="{analytics>/consolidated/activeTeams} equipes ativas">
+                                        <NumericContent value="{analytics>/consolidated/avgMood}" valueColor="Neutral" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+
+                                <GenericTile header="Metas Atingidas" subheader="Consolidado RF09" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent unit="%" footer="Baseado em TeamGoals">
+                                        <NumericContent value="{analytics>/consolidated/avgGoalsPct}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+
+                                <GenericTile header="Evolução de PDIs" subheader="Competências (RF07)" class="sapUiTinyMarginBottom">
+                                    <TileContent unit="%" footer="{analytics>/consolidated/evolvedSkillsCount} de {analytics>/consolidated/totalSkillsCount} evoluíram">
+                                        <NumericContent value="{analytics>/consolidated/skillEvolutionRate}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                            </HBox>
+
+                            <!-- Gráficos Consolidados -->
+                            <HBox wrap="Wrap" renderType="Bare">
+                                <Panel headerText="Projetos por Status" width="49%" class="sapUiTinyMarginEnd sapUiSmallMarginBottom">
+                                    <viz:VizFrame
+                                        id="vizConsolidatedProjects"
+                                        vizType="donut"
+                                        width="100%"
+                                        height="300px"
+                                        uiConfig="{applicationSet:'fiori'}">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset data="{analytics>/consolidated/projectsByStatus}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition name="Status" value="{analytics>status}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition name="Quantidade" value="{analytics>count}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem uid="size" type="Measure" values="Quantidade"/>
+                                            <viz.feeds:FeedItem uid="color" type="Dimension" values="Status"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                </Panel>
+
+                                <Panel headerText="Tarefas por Status" width="49%" class="sapUiSmallMarginBottom">
+                                    <viz:VizFrame
+                                        id="vizConsolidatedTasks"
+                                        vizType="column"
+                                        width="100%"
+                                        height="300px"
+                                        uiConfig="{applicationSet:'fiori'}">
+                                        <viz:dataset>
+                                            <viz.data:FlattenedDataset data="{analytics>/consolidated/tasksByStatus}">
+                                                <viz.data:dimensions>
+                                                    <viz.data:DimensionDefinition name="Status" value="{analytics>status}"/>
+                                                </viz.data:dimensions>
+                                                <viz.data:measures>
+                                                    <viz.data:MeasureDefinition name="Tarefas" value="{analytics>count}"/>
+                                                </viz.data:measures>
+                                            </viz.data:FlattenedDataset>
+                                        </viz:dataset>
+                                        <viz:feeds>
+                                            <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Tarefas"/>
+                                            <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Status"/>
+                                        </viz:feeds>
+                                    </viz:VizFrame>
+                                </Panel>
+                            </HBox>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- ========================================================= -->
+                    <!-- ABA 2: PROJETOS & ENTREGAS (RF01 / RF03 / RF05)           -->
+                    <!-- ========================================================= -->
+                    <IconTabFilter key="projects" text="Projetos &amp; Prazos" icon="sap-icon://gantt-bars">
+                        <VBox class="sapUiSmallMargin">
+                            <Toolbar class="sapUiSmallMarginBottom">
+                                <Label text="Filtrar por Projeto:" labelFor="selProjectFilter"/>
+                                <Select
+                                    id="selProjectFilter"
+                                    selectedKey="{analytics>/filters/projectId}"
+                                    items="{analytics>/projectOptions}"
+                                    change=".onProjectFilterChange"
+                                    width="320px">
+                                    <core:Item key="{analytics>ID}" text="{analytics>label}"/>
+                                </Select>
+                                <ToolbarSpacer/>
+                                <ObjectStatus
+                                    text="Prazo Médio Real: {analytics>/projectsTab/avgLeadTimeDays} dias"
+                                    state="Information"
+                                    icon="sap-icon://history"/>
+                            </Toolbar>
+
+                            <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                                <GenericTile header="Total de Tarefas" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent>
+                                        <NumericContent value="{analytics>/projectsTab/totalTasks}" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="Concluídas" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent>
+                                        <NumericContent value="{analytics>/projectsTab/completedTasks}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="No Prazo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent unit="%">
+                                        <NumericContent value="{analytics>/projectsTab/onTimePct}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="Bloqueadas / Atrasadas" class="sapUiTinyMarginBottom">
+                                    <TileContent>
+                                        <NumericContent value="{analytics>/projectsTab/delayedOrBlocked}" valueColor="Error" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                            </HBox>
+
+                            <Panel headerText="Entregas Concluídas por Mês (Data Real de Conclusão)" class="sapUiSmallMarginBottom">
+                                <viz:VizFrame
+                                    id="vizMonthlyDeliveries"
+                                    vizType="column"
+                                    width="100%"
+                                    height="320px"
+                                    uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset data="{analytics>/projectsTab/monthlyDeliveries}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition name="Mês" value="{analytics>month}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition name="No Prazo" value="{analytics>onTime}"/>
+                                                <viz.data:MeasureDefinition name="Com Atraso" value="{analytics>late}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="No Prazo,Com Atraso"/>
+                                        <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Mês"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </Panel>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- ========================================================= -->
+                    <!-- ABA 3: DESEMPENHO TÉCNICO (RF04)                          -->
+                    <!-- ========================================================= -->
+                    <IconTabFilter key="technical" text="Desempenho Técnico" icon="sap-icon://quality-issue">
+                        <VBox class="sapUiSmallMargin">
+                            <Toolbar class="sapUiSmallMarginBottom">
+                                <Label text="Projeto:" labelFor="selTechProject"/>
+                                <Select
+                                    id="selTechProject"
+                                    selectedKey="{analytics>/filters/techProjectId}"
+                                    items="{analytics>/projectOptions}"
+                                    change=".onTechFilterChange"
+                                    width="280px">
+                                    <core:Item key="{analytics>ID}" text="{analytics>label}"/>
+                                </Select>
+                                <Label text="Período:" labelFor="selTechPeriod" class="sapUiSmallMarginBegin"/>
+                                <Select
+                                    id="selTechPeriod"
+                                    selectedKey="{analytics>/filters/techPeriod}"
+                                    items="{analytics>/techPeriodOptions}"
+                                    change=".onTechFilterChange"
+                                    width="220px">
+                                    <core:Item key="{analytics>key}" text="{analytics>text}"/>
+                                </Select>
+                            </Toolbar>
+
+                            <!-- Barras de Progresso Técnico (RF04) -->
+                            <Panel headerText="Indicadores de Engenharia x Meta" class="sapUiSmallMarginBottom">
+                                <VBox class="sapUiSmallMargin">
+                                    <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                        <Label text="Cobertura de Testes Automatizados" design="Bold"/>
+                                        <Text text="{analytics>/technicalTab/testCoveragePct}% (Meta: {analytics>/technicalTab/testCoverageTarget}%)"/>
+                                    </HBox>
+                                    <ProgressIndicator
+                                        percentValue="{analytics>/technicalTab/testCoveragePct}"
+                                        displayValue="{analytics>/technicalTab/testCoveragePct}%"
+                                        state="{analytics>/technicalTab/testCoverageState}"
+                                        class="sapUiSmallMarginBottom"/>
+
+                                    <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                        <Label text="Builds Dentro da Meta de Tempo" design="Bold"/>
+                                        <Text text="{analytics>/technicalTab/buildOnTimePct}% (Meta: {analytics>/technicalTab/buildTargetPct}%)"/>
+                                    </HBox>
+                                    <ProgressIndicator
+                                        percentValue="{analytics>/technicalTab/buildOnTimePct}"
+                                        displayValue="{analytics>/technicalTab/buildOnTimePct}%"
+                                        state="{analytics>/technicalTab/buildState}"
+                                        class="sapUiSmallMarginBottom"/>
+
+                                    <HBox justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                        <Label text="Estabilidade em Produção" design="Bold"/>
+                                        <Text text="{analytics>/technicalTab/stabilityPct}%"/>
+                                    </HBox>
+                                    <ProgressIndicator
+                                        percentValue="{analytics>/technicalTab/stabilityPct}"
+                                        displayValue="{analytics>/technicalTab/stabilityPct}%"
+                                        state="{analytics>/technicalTab/stabilityState}"/>
+                                </VBox>
+                            </Panel>
+
+                            <!-- Tabela de Referência e Histórico Técnico -->
+                            <Table
+                                id="tblTechnicalMetrics"
+                                items="{analytics>/technicalTab/rows}"
+                                noDataText="Nenhuma métrica técnica registrada para o filtro selecionado.">
+                                <headerToolbar>
+                                    <Toolbar>
+                                        <Title text="Detalhamento por Projeto e Período" level="H3"/>
+                                    </Toolbar>
+                                </headerToolbar>
+                                <columns>
+                                    <Column><Text text="Projeto"/></Column>
+                                    <Column><Text text="Período"/></Column>
+                                    <Column hAlign="End"><Text text="Cobertura (Meta)"/></Column>
+                                    <Column hAlign="End"><Text text="Builds OK (Meta)"/></Column>
+                                    <Column hAlign="End"><Text text="Estabilidade"/></Column>
+                                    <Column hAlign="End"><Text text="Defeitos Prod. (Máx.)"/></Column>
+                                    <Column hAlign="End"><Text text="Tempo Build (Máx.)"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <ObjectIdentifier title="{analytics>projectName}" text="{analytics>projectCode}"/>
+                                            <Text text="{analytics>referencePeriod}"/>
+                                            <ObjectStatus
+                                                text="{analytics>testCoveragePct}% ({analytics>testCoverageTarget}%)"
+                                                state="{= ${analytics>testCoveragePct} >= ${analytics>testCoverageTarget} ? 'Success' : 'Warning' }"/>
+                                            <ObjectStatus
+                                                text="{analytics>buildOnTimePct}% ({analytics>buildTargetPct}%)"
+                                                state="{= ${analytics>buildOnTimePct} >= ${analytics>buildTargetPct} ? 'Success' : 'Warning' }"/>
+                                            <Text text="{analytics>stabilityPct}%"/>
+                                            <ObjectStatus
+                                                text="{analytics>prodDefectsCount} ({analytics>prodDefectsMax})"
+                                                state="{= ${analytics>prodDefectsCount} &lt;= ${analytics>prodDefectsMax} ? 'Success' : 'Error' }"/>
+                                            <ObjectStatus
+                                                text="{analytics>avgBuildMinutes} min ({analytics>maxBuildMinutes} min)"
+                                                state="{= ${analytics>avgBuildMinutes} &lt;= ${analytics>maxBuildMinutes} ? 'Success' : 'Warning' }"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- ========================================================= -->
+                    <!-- ABA 4: EQUIPES & METAS (RF06 / RF09)                      -->
+                    <!-- ========================================================= -->
+                    <IconTabFilter key="teams" text="Equipes &amp; Metas" icon="sap-icon://group">
+                        <VBox class="sapUiSmallMargin">
+                            <Toolbar class="sapUiSmallMarginBottom">
+                                <Label text="Filtrar por Equipe:" labelFor="selTeamFilter"/>
+                                <Select
+                                    id="selTeamFilter"
+                                    selectedKey="{analytics>/filters/teamId}"
+                                    items="{analytics>/teamOptions}"
+                                    change=".onTeamFilterChange"
+                                    width="280px">
+                                    <core:Item key="{analytics>ID}" text="{analytics>name}"/>
+                                </Select>
+                            </Toolbar>
+
+                            <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                                <GenericTile header="Equipes Ativas" subheader="RF06" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent>
+                                        <NumericContent value="{analytics>/teamsTab/activeTeams}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="Integrantes Ativos" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent>
+                                        <NumericContent value="{analytics>/teamsTab/totalMembers}" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="Média de Clima" subheader="Check-ins" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                    <TileContent unit="pts">
+                                        <NumericContent value="{analytics>/teamsTab/avgMood}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                                <GenericTile header="Objetivos Atingidos" subheader="RF09" class="sapUiTinyMarginBottom">
+                                    <TileContent unit="%">
+                                        <NumericContent value="{analytics>/teamsTab/achievedPct}" valueColor="Good" withMargin="false"/>
+                                    </TileContent>
+                                </GenericTile>
+                            </HBox>
+
+                            <Panel headerText="Objetivos Planejados vs. Entregas Realizadas (TeamGoals - RF09)" class="sapUiSmallMarginBottom">
+                                <viz:VizFrame
+                                    id="vizTeamGoals"
+                                    vizType="column"
+                                    width="100%"
+                                    height="320px"
+                                    uiConfig="{applicationSet:'fiori'}">
+                                    <viz:dataset>
+                                        <viz.data:FlattenedDataset data="{analytics>/teamsTab/goalsChart}">
+                                            <viz.data:dimensions>
+                                                <viz.data:DimensionDefinition name="Período" value="{analytics>periodLabel}"/>
+                                            </viz.data:dimensions>
+                                            <viz.data:measures>
+                                                <viz.data:MeasureDefinition name="Objetivos Planejados" value="{analytics>targetDeliveries}"/>
+                                                <viz.data:MeasureDefinition name="Entregas Realizadas" value="{analytics>actualDeliveries}"/>
+                                            </viz.data:measures>
+                                        </viz.data:FlattenedDataset>
+                                    </viz:dataset>
+                                    <viz:feeds>
+                                        <viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Objetivos Planejados,Entregas Realizadas"/>
+                                        <viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Período"/>
+                                    </viz:feeds>
+                                </viz:VizFrame>
+                            </Panel>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <!-- ========================================================= -->
+                    <!-- ABA 5: COMPETÊNCIAS & PDI (RF07)                          -->
+                    <!-- ========================================================= -->
+                    <IconTabFilter key="skills" text="Competências &amp; PDI" icon="sap-icon://learning-assistant">
+                        <VBox class="sapUiSmallMargin">
+                            <Toolbar class="sapUiSmallMarginBottom">
+                                <Label text="Colaborador:" labelFor="selSkillUser"/>
+                                <Select
+                                    id="selSkillUser"
+                                    selectedKey="{analytics>/filters/skillUserId}"
+                                    items="{analytics>/userOptions}"
+                                    change=".onSkillFilterChange"
+                                    width="260px">
+                                    <core:Item key="{analytics>ID}" text="{analytics>name}"/>
+                                </Select>
+                                <Label text="Categoria:" labelFor="selSkillCategory" class="sapUiSmallMarginBegin"/>
+                                <Select
+                                    id="selSkillCategory"
+                                    selectedKey="{analytics>/filters/skillCategory}"
+                                    change=".onSkillFilterChange"
+                                    width="200px">
+                                    <core:Item key="ALL" text="Todas as Categorias"/>
+                                    <core:Item key="HARD_SKILL" text="Hard Skill"/>
+                                    <core:Item key="SOFT_SKILL" text="Soft Skill"/>
+                                    <core:Item key="LANGUAGE" text="Idioma"/>
+                                    <core:Item key="DOMAIN" text="Domínio de Negócio"/>
+                                </Select>
+                            </Toolbar>
+
+                            <Table
+                                id="tblUserSkills"
+                                items="{analytics>/skillsTab/rows}"
+                                noDataText="Nenhuma competência encontrada para os filtros selecionados.">
+                                <headerToolbar>
+                                    <Toolbar>
+                                        <Title text="Matriz de Evolução de Competências (RF07)" level="H3"/>
+                                    </Toolbar>
+                                </headerToolbar>
+                                <columns>
+                                    <Column><Text text="Colaborador"/></Column>
+                                    <Column><Text text="Competência"/></Column>
+                                    <Column><Text text="Categoria"/></Column>
+                                    <Column hAlign="Center"><Text text="Anterior"/></Column>
+                                    <Column hAlign="Center"><Text text="Atual"/></Column>
+                                    <Column hAlign="Center"><Text text="Evolução"/></Column>
+                                    <Column hAlign="End"><Text text="Última Atualização"/></Column>
+                                </columns>
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Text text="{analytics>userName}"/>
+                                            <Text text="{analytics>skillName}"/>
+                                            <Text text="{analytics>categoryLabel}"/>
+                                            <ObjectNumber number="{analytics>previousProficiency}" unit="pts" emphasized="false"/>
+                                            <ObjectNumber number="{analytics>proficiency}" unit="pts" state="Information"/>
+                                            <ObjectStatus
+                                                text="{analytics>deltaText}"
+                                                state="{analytics>deltaState}"
+                                                icon="{analytics>deltaIcon}"/>
+                                            <Text text="{analytics>lastUpdated}"/>
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </VBox>
+                    </IconTabFilter>
+
+                </items>
+            </IconTabBar>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

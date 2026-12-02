@@ -24,105 +24,179 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
 
         _onRouteMatched(oEvent) {
             this.oContentModel = this.getModel("contentPage");
-            var oModel = this.getModel("actionService");
+            var oModelAction = this.getModel("actionService");
+            var oModelMain = this.getModel(); // mainService
+
             this.oContentModel.setProperty("/busy", true);
             var oArgs = oEvent.getParameter("arguments");
-            console.log("Arguments from route:", atob(oArgs['?query'].idRoute));
-            oModel.read("/getTilesConfig", {
-                success: (oData) => {
-                    console.log("Tiles configuration loaded successfully");
-                    console.log(JSON.parse(oData.getTilesConfig));
-                    this.oTilesModelReq = new sap.ui.model.json.JSONModel(JSON.parse(oData.getTilesConfig));
-                    this.setModel(this.oTilesModelReq, "tela");
-                    this.oTilesModel = this.getModel("tela");
-                    console.log("Tiles model loaded successfully");
-                    this.oTilesModel.setData(JSON.parse(oData.getTilesConfig));
-                    this.oContentModel.setProperty("/busy", false);
+            let sIdTile = JSON.parse(atob(oArgs['?query'].idRoute));
 
+            const fnReadOData = (oTargetModel, sPath) => {
+                return new Promise((resolve, reject) => {
+                    oTargetModel.read(sPath, {
+                        success: (oData) => resolve(oData),
+                        error: (oError) => reject(oError)
+                    });
+                });
+            };
 
-                    let aTiles = this.oTilesModel.getData().tiles;
-                    let sIdTile = JSON.parse(atob(oArgs['?query'].idRoute));
-                    console.log("Tile ID:", sIdTile.idRoute);
-                    console.log("Tile Content:", aTiles[sIdTile.idRoute]);
-                    this.oContentModel.setProperty("/content/", aTiles[sIdTile.idRoute]);
-                    console.log("Content model updated with tile content:", this.oContentModel.getData());
-                    this.onContentChange(aTiles[sIdTile.idRoute]);
-                    this.oContentModel.setProperty("/busy", false);
+            // Carrega tiles (actionService) e enums (mainService) em paralelo
+            Promise.all([
+                fnReadOData(oModelAction, "/getTilesConfig"),
+                fnReadOData(oModelMain, "/getEnumsConfig")
+            ]).then(([oTilesData, oEnumsData]) => {
+                const oParsedTiles = JSON.parse(oTilesData.getTilesConfig);
+                const oParsedEnums = JSON.parse(oEnumsData.getEnumsConfig);
 
+                // Guarda o dicionário de labels dos Enums no controller para formatar as colunas
+                this._mEnumLabels = {};
+                Object.values(oParsedEnums).forEach((oEnumGroup) => {
+                    Object.entries(oEnumGroup).forEach(([sKey, sLabel]) => {
+                        const bIsFallback = sLabel === sKey || sLabel.endsWith(" - " + sKey);
+                        if (!this._mEnumLabels[sKey] || !bIsFallback) {
+                            this._mEnumLabels[sKey] = sLabel;
+                        }
+                    });
+                });
 
-                    // try {
-                    //     this.onSectionChange();
-                    //     this.getRouter("RouteList").attachPatternMatched(
-                    //         this._onRouteMatched,
-                    //         this
-                    //     );
-                    // } catch (error) {
-                    //     console.error("Error attaching route matched event:", error);
-                    // }
-                },
-                error: (oError) => {
-                    console.error("Error loading tiles configuration:", oError);
-                }
+                this.oTilesModelReq = new sap.ui.model.json.JSONModel(oParsedTiles);
+                this.setModel(this.oTilesModelReq, "tela");
+                this.oTilesModel = this.getModel("tela");
+
+                let aTiles = this.oTilesModel.getData().tiles;
+                this.oContentModel.setProperty("/content/", aTiles[sIdTile.idRoute]);
+
+                this.onContentChange(aTiles[sIdTile.idRoute]);
+                this.oContentModel.setProperty("/busy", false);
+            }).catch((oError) => {
+                console.error("Error loading configuration:", oError);
+                this.oContentModel.setProperty("/busy", false);
             });
-
-
-
         },
+
         onContentChange(oTileContent) {
-            console.log("Criando fragmentos internos");
             var oContainer = this.getView().byId("dynamicTableContainer");
-            var oContainerHor = this.getView().byId("dynamicTableContainerHBox");
-            var oCalendar = this.getView().byId("calendar");
-            // 1. Limpa qualquer tabela renderizada anteriormente
-            // oContainer.destroyItems();
             if (oContainer) {
                 oContainer.destroyItems();
             }
 
-            // 2. Instancia a nova tabela com a entidade atual
-            console.log(oTileContent.initiallyVisibleFields);
-            var oActionButton = new sap.m.Button({
-                text: "Criar Novo",
-                icon: "sap-icon://add",
-                type: "Emphasized",
-                press: function (oEvent) {
-                    // Lógica que será executada ao clicar
-                    sap.m.MessageToast.show("Botão clicado para a entidade: " + oTileContent.entity);
-                    this.onCreatePress();
-                }.bind(this) // O .bind(this) garante que você tenha acesso ao Controller dentro do press
-            });
+            var oMetaModel = this.getModel().getMetaModel();
 
-            // 2. Cria a barra de ferramentas (Toolbar) e adiciona um espaçador e o botão
-            var oCustomToolbar = new sap.m.OverflowToolbar({
-                content: [
-                    new sap.m.ToolbarSpacer(), // Empurra o botão para o lado direito
-                    oActionButton
-                ]
+            oMetaModel.loaded().then(() => {
+                const aFields = oTileContent.initiallyVisibleFields.split(",").map(f => f.trim());
+                const aExpandFields = [];
+                const aSelectTextFields = [];
+
+                const oEntitySet = oMetaModel.getODataEntitySet(oTileContent.entity);
+                const oEntityType = oEntitySet ? oMetaModel.getODataEntityType(oEntitySet.entityType) : null;
+
+                if (oEntityType) {
+                    aFields.forEach((sField) => {
+                        // 1. Coleta associações para $expand (ex: "role_ID" -> "role")
+                        if (sField.endsWith("_ID")) {
+                            aExpandFields.push(sField.slice(0, -3));
+                        }
+
+                        // 2. Coleta caminhos de @Common.Text para garantir o retorno no OData V2
+                        const oProp = oMetaModel.getODataProperty(oEntityType, sField);
+                        const oCommonText = oProp && oProp["com.sap.vocabularies.Common.v1.Text"];
+                        if (oCommonText && oCommonText.Path) {
+                            aSelectTextFields.push(oCommonText.Path);
+                        }
+                    });
+                }
+
+                // Helper executado assim que a SmartTable cria o template de linha (ColumnListItem)
+                const fnApplyEnumFormatters = (oInnerTable) => {
+                    if (!oEntityType || !oInnerTable) return;
+                    const oBindingInfo = oInnerTable.getBindingInfo("items");
+                    if (!oBindingInfo || !oBindingInfo.template) return;
+
+                    const oTemplate = oBindingInfo.template;
+                    if (oTemplate.data("enumsApplied")) return; // Evita reaplicar no mesmo template
+                    oTemplate.data("enumsApplied", true);
+
+                    const aCells = oTemplate.getCells();
+
+                    oInnerTable.getColumns().forEach((oColumn, iIndex) => {
+                        const oP13nData = oColumn.data("p13nData");
+                        if (!oP13nData || !oP13nData.columnKey) return;
+
+                        const sColKey = oP13nData.columnKey;
+                        const oProp = oMetaModel.getODataProperty(oEntityType, sColKey);
+                        const aAllowed = oProp && oProp["Org.OData.Validation.V1.AllowedValues"];
+
+                        if (aAllowed && aAllowed.length > 0 && aCells[iIndex]) {
+                            const oFormattedText = new sap.m.Text({
+                                text: {
+                                    path: sColKey,
+                                    formatter: (vVal) => {
+                                        if (vVal === null || vVal === undefined) return "";
+                                        const oMatch = aAllowed.find(item => {
+                                            const raw = item.Value.Int !== undefined ? item.Value.Int : item.Value.String;
+                                            return String(raw) === String(vVal);
+                                        });
+                                        if (!oMatch) return vVal;
+                                        const sSym = oMatch["Org.OData.Core.V1.SymbolicName"] && oMatch["Org.OData.Core.V1.SymbolicName"].String;
+                                        return (this._mEnumLabels && sSym && this._mEnumLabels[sSym]) || sSym || vVal;
+                                    }
+                                }
+                            });
+
+                            // Substitui a célula da coluna Enum mantendo o alinhamento exato das colunas
+                            oTemplate.removeCell(iIndex);
+                            oTemplate.insertCell(oFormattedText, iIndex);
+                        }
+                    });
+                };
+
+                var oActionButton = new sap.m.Button({
+                    text: "Criar Novo",
+                    icon: "sap-icon://add",
+                    type: "Emphasized",
+                    press: function () {
+                        this.onCreatePress();
+                    }.bind(this)
+                });
+
+                var oCustomToolbar = new sap.m.OverflowToolbar({
+                    content: [
+                        new sap.m.ToolbarSpacer(),
+                        oActionButton
+                    ]
+                });
+
+                var oSmartTable = new SmartTable({
+                    entitySet: oTileContent.entity,
+                    tableType: "ResponsiveTable",
+                    enableExport: true,
+                    useVariantManagement: true,
+                    useTablePersonalisation: true,
+                    header: oTileContent.title,
+                    initiallyVisibleFields: oTileContent.initiallyVisibleFields,
+                    requestAtLeastFields: aSelectTextFields.join(","),
+                    persistencyKey: "SmartTable_" + oTileContent.entity,
+                    showRowCount: true,
+                    enableAutoBinding: true,
+                    busyIndicatorDelay: 0,
+                    customToolbar: oCustomToolbar,
+                    initialise: function (oEvent) {
+                        var oInnerTable = oEvent.getSource().getTable();
+                        // Dispara logo após a SmartTable montar o template e antes de clonar as linhas
+                        oInnerTable.attachUpdateStarted(function () {
+                            fnApplyEnumFormatters(oInnerTable);
+                        });
+                    },
+                    beforeRebindTable: function (oEvent) {
+                        var mBindingParams = oEvent.getParameter("bindingParams");
+                        if (aExpandFields.length > 0) {
+                            mBindingParams.parameters["expand"] = aExpandFields.join(",");
+                        }
+                    }
+                });
+
+                oContainer.addItem(oSmartTable);
             });
-            var oSmartTable = new SmartTable({
-                entitySet: oTileContent.entity,
-                tableType: "ResponsiveTable",
-                enableExport: true,
-                useVariantManagement: true,
-                useTablePersonalisation: true,
-                header: oTileContent.title,
-                initiallyVisibleFields: oTileContent.initiallyVisibleFields,
-                persistencyKey: "ID",
-                showRowCount: true,
-                enableAutoBinding: true,
-                busyIndicatorDelay: 0,
-                customToolbar: oCustomToolbar // Adiciona a barra de ferramentas personalizada
-            });
-            // if(oTileContent.entity === "CalendarEvents") {
-            //     var oCalendar = new sap.ui.unified.Calendar({
-            //         id: "calendar",
-            //         width: "100%",
-            //         height: "100%"
-            //     });
-            //     oContainerHor.addItem(oCalendar);
-            // }
-            // 3. Adiciona a tabela dinamicamente na página
-            oContainer.addItem(oSmartTable);
         },
         onCreatePress() {
             this.oContentModel = this.getModel("contentPage");
@@ -130,7 +204,7 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
             let sIdRoute = btoa(JSON.stringify({ "idRoute": this.oContentModel.getProperty("/content/idKey") }));
             if (sRoute && sRoute !== "Not Found") {
                 console.log("Navigating to route:", sRoute);
-                
+
                 this.oContentModel.setProperty("/busy", true);
                 this._navTo("RouteForm", sRoute, ({
                     query: {

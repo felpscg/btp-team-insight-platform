@@ -1,0 +1,246 @@
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+        <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="/odata/v2/main/$metadata">
+        <edmx:Include Namespace="MainService"/>
+    </edmx:Reference>
+    <edmx:DataServices>
+        <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="local">
+
+            <!-- ==================== USERS ==================== -->
+            <Annotations Target="MainService.Users/role_ID">
+                <Annotation Term="Common.Text" Path="role/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Users/seniority_ID">
+                <Annotation Term="Common.Text" Path="seniority/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Users/manager_ID">
+                <Annotation Term="Common.Text" Path="manager/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TEAMS ==================== -->
+            <Annotations Target="MainService.Teams/area_ID">
+                <Annotation Term="Common.Text" Path="area/description">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Teams/leader_ID">
+                <Annotation Term="Common.Text" Path="leader/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TEAM MEMBERS ==================== -->
+            <Annotations Target="MainService.TeamMembers/user_ID">
+                <Annotation Term="Common.Text" Path="user/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TeamMembers/team_ID">
+                <Annotation Term="Common.Text" Path="team/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== PROJECTS ==================== -->
+            <Annotations Target="MainService.Projects/owner_ID">
+                <Annotation Term="Common.Text" Path="owner/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Projects/team_ID">
+                <Annotation Term="Common.Text" Path="team/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== ALLOCATIONS ==================== -->
+            <Annotations Target="MainService.Allocations/user_ID">
+                <Annotation Term="Common.Text" Path="user/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Allocations/project_ID">
+                <Annotation Term="Common.Text" Path="project/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== USER SKILLS ==================== -->
+            <Annotations Target="MainService.UserSkills/user_ID">
+                <Annotation Term="Common.Text" Path="user/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.UserSkills/skill_ID">
+                <Annotation Term="Common.Text" Path="skill/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TASKS ==================== -->
+            <Annotations Target="MainService.Tasks/status_ID">
+                <Annotation Term="Common.Text" Path="status/label">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Tasks/project_ID">
+                <Annotation Term="Common.Text" Path="project/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Tasks/assignedTo_ID">
+                <Annotation Term="Common.Text" Path="assignedTo/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TASK COMMENTS ==================== -->
+            <Annotations Target="MainService.TaskComments/task_ID">
+                <Annotation Term="Common.Text" Path="task/title">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TaskComments/author_ID">
+                <Annotation Term="Common.Text" Path="author/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TASK TAG MAP ==================== -->
+            <Annotations Target="MainService.TaskTagMap/task_ID">
+                <Annotation Term="Common.Text" Path="task/title">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TaskTagMap/tag_ID">
+                <Annotation Term="Common.Text" Path="tag/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TASK STATUS HISTORY ==================== -->
+            <Annotations Target="MainService.TaskStatusHistory/task_ID">
+                <Annotation Term="Common.Text" Path="task/title">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TaskStatusHistory/fromStatus_ID">
+                <Annotation Term="Common.Text" Path="fromStatus/label">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TaskStatusHistory/toStatus_ID">
+                <Annotation Term="Common.Text" Path="toStatus/label">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TaskStatusHistory/changedBy_ID">
+                <Annotation Term="Common.Text" Path="changedBy/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TEAM CHECKINS ==================== -->
+            <Annotations Target="MainService.TeamCheckins/team_ID">
+                <Annotation Term="Common.Text" Path="team/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.TeamCheckins/user_ID">
+                <Annotation Term="Common.Text" Path="user/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== CALENDAR EVENTS ==================== -->
+            <Annotations Target="MainService.CalendarEvents/user_ID">
+                <Annotation Term="Common.Text" Path="user/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.CalendarEvents/project_ID">
+                <Annotation Term="Common.Text" Path="project/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== SURVEYS & QUESTIONS ==================== -->
+            <Annotations Target="MainService.Surveys/team_ID">
+                <Annotation Term="Common.Text" Path="team/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Questions/survey_ID">
+                <Annotation Term="Common.Text" Path="survey/title">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.QuestionOptions/question_ID">
+                <Annotation Term="Common.Text" Path="question/text">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== RESPONSES ==================== -->
+            <Annotations Target="MainService.Responses/survey_ID">
+                <Annotation Term="Common.Text" Path="survey/title">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Responses/question_ID">
+                <Annotation Term="Common.Text" Path="question/text">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="MainService.Responses/employee_ID">
+                <Annotation Term="Common.Text" Path="employee/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== FEEDBACKS ==================== -->
+            <Annotations Target="MainService.Feedbacks/employee_ID">
+                <Annotation Term="Common.Text" Path="employee/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+
+
+            <!-- ==================== GUIDELINES (RF02) ==================== -->
+            <Annotations Target="MainService.Guidelines/owner_ID">
+                <Annotation Term="Common.Text" Path="owner/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TECHNICAL METRICS (RF04) ==================== -->
+            <Annotations Target="MainService.TechnicalMetrics/project_ID">
+                <Annotation Term="Common.Text" Path="project/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+            <!-- ==================== TEAM GOALS (RF09) ==================== -->
+            <Annotations Target="MainService.TeamGoals/team_ID">
+                <Annotation Term="Common.Text" Path="team/name">
+                    <Annotation Term="UI.TextArrangement" EnumMember="UI.TextArrangementType/TextOnly"/>
+                </Annotation>
+            </Annotations>
+
+
+
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>
