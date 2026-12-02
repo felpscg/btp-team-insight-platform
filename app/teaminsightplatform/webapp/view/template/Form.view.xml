@@ -2,15 +2,59 @@
 	controllerName="com.teaminsightplatform.controller.template.Form"
 	xmlns:mvc="sap.ui.core.mvc"
 	xmlns="sap.m"
-	xmlns:c="sap.ui.core"
+	xmlns:core="sap.ui.core"
 	displayBlock="true"
 	height="100%"
 	busyIndicatorDelay="0"
-	xmlns:smartForm="sap.ui.comp.smartform"
+	xmlns:f="sap.f"
 >
-<smartForm:SmartForm id="idSmartForm" busy="{= ${model>busy} ? true : false }" editable="{= ${model>editable} ? true : false }" >
-    
 
-</smartForm:SmartForm>
+
+
+
+
+
+
+
+
+
+<!-- {= ${contentPage>/showFooter} } -->
+	<f:DynamicPage busy="{= ${contentPage>/busy} }" showFooter="true">
+		<f:title>
+			<f:DynamicPageTitle>
+				<f:heading>
+					<Title text="{= ${contentPage>/content/title} }" />
+				</f:heading>
+				<f:content>
+					<OverflowToolbar>
+					</OverflowToolbar>
+				</f:content>
+				<f:actions>
+					<Button
+						text="Edit"
+						type="Emphasized"
+						press=".toggleAreaPriority" />
+					<Button
+						text="Delete"
+						type="Transparent" />
+				</f:actions>
+				<f:navigationActions>
+				</f:navigationActions>
+			</f:DynamicPageTitle>
+		</f:title>
+		<f:content>
+			<VBox id="dynamicFormContainerHBox" fitContainer="true" height="100%">
+				<VBox id="dynamicFormContainer" fitContainer="true"></VBox>
+			</VBox>
+		
+		</f:content>
+			<f:footer>
+				<OverflowToolbar>
+					<ToolbarSpacer/>
+					<Button type="Accept"  text="Salvar Registro" press=".onSave"/>
+					<Button type="Reject" text="Cancelar" press=".onCancel"/>
+				</OverflowToolbar>
+			</f:footer>
+	</f:DynamicPage>
 
 </mvc:View>

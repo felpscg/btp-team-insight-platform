@@ -44,8 +44,8 @@
 		},
 		{
 			"id": "2",
-			"label": "List",
-			"route": "RouteList"
+			"label": "Form",
+			"route": "RouteForm"
 		},
 		{
 			"id": "3",
@@ -113,7 +113,7 @@
 			"footer": "footerTitle_tile4",
 			"label": "Avaliação Semanal",
 			"state": "Enabled",
-			"icon": "sap-icon://chart-table",
+			"icon": "sap-icon://activity-individual",
 			"group": "_group1",
 			"size": "1x1",
 			"entity":"weeklyAnalysis",

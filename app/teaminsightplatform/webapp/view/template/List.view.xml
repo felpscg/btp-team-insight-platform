@@ -34,18 +34,22 @@
 			</f:DynamicPageTitle>
 		</f:title>
 		<f:content>
-
-		</f:content>
-	</f:DynamicPage>
-	<!-- <smartTable:SmartTable
-		id="smartTable"
+			<VBox id="dynamicTableContainerHBox" fitContainer="true" height="100%">
+				<VBox id="dynamicTableContainer" fitContainer="true"></VBox>
+			</VBox>
+			
+<!-- <smartTable:SmartTable
 		tableType="ResponsiveTable"
-		useExportToExcel="true"
+		enableExport="true"
 		useVariantManagement="true"
 		useTablePersonalisation="true"
-		header="List"
+		header="{contentPage>/content/ignoreFieldsList}"
 		showRowCount="true"
 		enableAutoBinding="true"
+		bindingContexts="{actionService>/}"
+		entitySet="{contentPage>/content/entity}"
 		busyIndicatorDelay="0"	>
 		</smartTable:SmartTable> -->
+		</f:content>
+	</f:DynamicPage>
 </mvc:View>

@@ -5,29 +5,27 @@
   "repository": "<Add your repository here>",
   "license": "UNLICENSED",
   "private": true,
-  "dependencies": {
-    "@sap/cds": "^9.1.0",
-    "@sap/eslint-plugin-ui5-jsdocs": "^2.0.5",
-    "@sapui5/ts-types": "^1.92.2",
-    "@ui5/project": "^4.0.6",
-    "axios": "^1.6.0",
-    "eslint": "^7.32.0",
-    "express": "^4"
-  },
   "devDependencies": {
+    "@cap-js-community/common": "^0.5.5",
+    "@cap-js-community/odata-v2-adapter": "^1.16.0",
     "@cap-js/cds-typer": ">=0.1",
     "@cap-js/cds-types": "^0.11.0",
-    "@cap-js/sqlite": "^2",
+    "@cap-js/sqlite": "^3.1.2",
+    "@sap/cds": "^10.2.0",
+    "@sap/cds-dk": "^10.2.0",
+    "@sap/eslint-plugin-ui5-jsdocs": "^2.0.5",
     "@types/node": "^22.0.0",
+    "@ui5/project": "^4.0.6",
+    "axios": "^1.6.0",
     "cds-plugin-ui5": "^0.9.3",
+    "eslint": "^10.0.1",
+    "express": "^4",
     "sqlite3": "^5.1.0",
-    "tsx": "^4",
-    "typescript": "^5"
+    "tsx": "^4"
   },
   "engines": {
     "node": ">=20"
   },
-
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch",
@@ -43,7 +41,8 @@
         "kind": "sqlite",
         "model": [
           "db"
-        ]
+        ],
+        "url": ":memory:"
       }
     },
     "build": {
@@ -52,5 +51,11 @@
   },
   "workspaces": [
     "app/*"
-  ]
+  ],
+  "allowScripts": {
+    "@cap-js/cds-types@0.11.0": false
+  },
+  "dependencies": {
+    "@sap/cds": "^10"
+  }
 }

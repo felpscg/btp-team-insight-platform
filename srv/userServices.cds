@@ -1,28 +1,11 @@
 service userService {
-
-entity return {
+// Retorna o JSON como uma string ou um objeto customizado
+    function getTilesConfig() returns String;
+    entity return {
     key mail: String;
-    data : Map
+    data : String
 }
   action UserControll (UserEmail : String) returns return;
-//   entity role {
-//     key ID : UUID;
-//     title  : String;
-//     author : Association to group;
-//   }
 
-//   entity group {
-//     key ID : UUID;
-//     name   : String;
-//     books  : Association to many role on group. = $self;
-//   }
-//   entity tile {
-//     key ID : UUID;
-//     name   : String;
-//     books  : Association to many tile on group.author = $self;
-//   }
-
-//   action submitOrder (book : Books:ID, quantity : Integer);
-//    penis feminino
 
 }

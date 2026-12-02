@@ -17,16 +17,18 @@
     },
     "dataSources": {
       "mainService": {
-        "uri": "/odata/v4/main/",
+        "uri": "/odata/v2/main/",
         "type": "OData",
         "settings": {
-          "annotations": [],
-          "odataVersion": "4.0"
+          "annotations": []
         }
       },
-      "tiles": {
-        "uri": "utils/hierarchiesTiles.json",
-        "type": "JSON"
+      "actionService": {
+        "uri": "/odata/v2/user/",
+        "type": "OData",
+        "settings": {
+          "annotations": []
+        }
       },
       "basePage": {
         "uri": "utils/basePage.json",
@@ -82,16 +84,21 @@
         "settings": {
           "bundleName": "com.teaminsightplatform.i18n.i18n"
         }
-        },
-        "tiles":{
-          "dataSource": "tiles"
-        },
+      },
       "contentPage": {
         "dataSource": "basePage"
       },
       "": {
         "dataSource": "mainService",
         "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "actionService": {
+        "dataSource": "actionService",
         "settings": {
           "operationMode": "Server",
           "autoExpandSelect": true,
@@ -124,19 +131,22 @@
           "target": [
             "TargetView"
           ]
-        },{
+        },
+        {
           "name": "RouteList",
           "pattern": "template/List{?query}",
           "target": [
             "TargetList"
           ]
-        },{
+        },
+        {
           "name": "RouteForm",
-          "pattern": ":?query:",
+          "pattern": "template/Form{?query}",
           "target": [
             "TargetForm"
           ]
-        },{
+        },
+        {
           "name": "RouteAnalytics",
           "pattern": ":?query:",
           "target": [
@@ -148,13 +158,16 @@
         "TargetView": {
           "id": "View",
           "name": "View"
-        },"TargetList": {
+        },
+        "TargetList": {
           "id": "List",
           "name": "template/List"
-        },"TargetForm": {
+        },
+        "TargetForm": {
           "id": "Form",
-          "name": "Form"
-        },"TargetAnalytics": {
+          "name": "template/Form"
+        },
+        "TargetAnalytics": {
           "id": "Analytics",
           "name": "Analytics"
         }

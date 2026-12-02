@@ -68,7 +68,7 @@ sap.ui.define([
 		 * @returns {sap.ui.mvc.View} the view instance
 		 */
 		setModel: function (oModel, sName) {
-			return this.getView().setModel(oModel, sName);
+			return this.getOwnerComponent().setModel(oModel, sName);
 		},
 
 		_messageDialog: function (iState, sText, iBack, sPath) {
