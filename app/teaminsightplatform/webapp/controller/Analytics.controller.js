@@ -84,12 +84,15 @@ sap.ui.define([
                 },
                 technicalTab: {
                     testCoveragePct: 0,
+                    testCoverageBarPct: 0,
                     testCoverageTarget: 80,
                     testCoverageState: "None",
                     buildOnTimePct: 0,
+                    buildOnTimeBarPct: 0,
                     buildTargetPct: 85,
                     buildState: "None",
                     stabilityPct: 0,
+                    stabilityBarPct: 0,
                     stabilityState: "None",
                     rows: []
                 },
@@ -111,9 +114,12 @@ sap.ui.define([
 
             const oODataModel = this.getOwnerComponent().getModel();
             if (oODataModel && oODataModel.metadataLoaded) {
-                oODataModel.metadataLoaded().then(() => {
-                    this._loadAllData(false);
-                });
+                oODataModel.metadataLoaded()
+                    .then(() => this._loadAllData(false))
+                    .catch((oErr) => {
+                        console.error("[Analytics] Erro ao carregar metadata OData:", oErr);
+                        MessageToast.show("Não foi possível conectar ao serviço OData.");
+                    });
             } else {
                 this._loadAllData(false);
             }
@@ -124,7 +130,9 @@ sap.ui.define([
             if (sPreviousHash !== undefined) {
                 window.history.go(-1);
             } else {
-                this.getOwnerComponent().getRouter().navTo("RouteMain", {}, true);
+                const oRouter = this.getOwnerComponent().getRouter();
+                const sFallback = oRouter.getRoute("RouteMain") ? "RouteMain" : "main";
+                oRouter.navTo(sFallback, {}, true);
             }
         },
 
@@ -137,6 +145,18 @@ sap.ui.define([
             if (oModel) {
                 oModel.refresh(true);
             }
+
+            [
+                "vizConsolidatedProjects",
+                "vizConsolidatedTasks",
+                "vizMonthlyDeliveries",
+                "vizTeamGoals"
+            ].forEach((sId) => {
+                const oViz = this.byId(sId);
+                if (oViz) {
+                    oViz.invalidate();
+                }
+            });
         },
 
         _configureVizFrames: function () {
@@ -161,6 +181,32 @@ sap.ui.define([
                     });
                 }
             });
+        },
+
+        _clampPct: function (fValue) {
+            const fNum = Number(fValue || 0);
+            return Math.min(100, Math.max(0, fNum));
+        },
+
+        _toTimestamp: function (vDate) {
+            if (!vDate) return 0;
+            const oDate = vDate instanceof Date ? vDate : new Date(vDate);
+            const iTime = oDate.getTime();
+            return isNaN(iTime) ? 0 : iTime;
+        },
+
+        _formatDateBR: function (vDate) {
+            if (!vDate) return "-";
+            if (vDate instanceof Date) {
+                if (isNaN(vDate.getTime())) return "-";
+                const sDay = String(vDate.getUTCDate()).padStart(2, "0");
+                const sMonth = String(vDate.getUTCMonth() + 1).padStart(2, "0");
+                const sYear = vDate.getUTCFullYear();
+                return `${sDay}/${sMonth}/${sYear}`;
+            }
+            const sIsoDate = String(vDate).split("T")[0];
+            const aParts = sIsoDate.split("-");
+            return aParts.length === 3 ? `${aParts[2]}/${aParts[1]}/${aParts[0]}` : sIsoDate;
         },
 
         _readEntitySet: function (sPath, sExpand) {
@@ -214,6 +260,9 @@ sap.ui.define([
                 } else if (bShowToast) {
                     MessageToast.show("Indicadores atualizados com sucesso.");
                 }
+            } catch (oErr) {
+                console.error("[Analytics] Erro ao processar dados analíticos:", oErr);
+                MessageToast.show("Erro ao processar indicadores analíticos.");
             } finally {
                 this.getView().setBusy(false);
             }
@@ -236,8 +285,10 @@ sap.ui.define([
 
             const mUsers = new Map();
             userSkills.forEach((us) => {
-                if (us.user && us.user.ID) {
-                    mUsers.set(us.user.ID, us.user.name);
+                const sId = us.user_ID || (us.user && us.user.ID);
+                const sName = us.user && us.user.name;
+                if (sId && sName) {
+                    mUsers.set(sId, sName);
                 }
             });
             const aUserOptions = [{ ID: "ALL", name: "Todos os Colaboradores" }].concat(
@@ -289,10 +340,12 @@ sap.ui.define([
         /* ========================================================= */
         _updateProjectsTab: function () {
             const oModel = this.getView().getModel("analytics");
-            const sProjectId = oModel.getProperty("/filters/projectId");
-            const aTasks = this._rawData.tasks.filter((t) =>
-                sProjectId === "ALL" || t.project_ID === sProjectId
-            );
+            const sProjectId = oModel.getProperty("/filters/projectId") || "ALL";
+
+            const aTasks = this._rawData.tasks.filter((t) => {
+                const sItemProjectId = t.project_ID || (t.project && t.project.ID);
+                return sProjectId === "ALL" || sItemProjectId === sProjectId;
+            });
 
             const aCompleted = aTasks.filter((t) => Number(t.status) === 6);
             let iOnTime = 0;
@@ -346,7 +399,7 @@ sap.ui.define([
             oModel.setProperty("/projectsTab", {
                 totalTasks: aTasks.length,
                 completedTasks: aCompleted.length,
-                onTimePct: aCompleted.length ? Math.round((iOnTime / aCompleted.length) * 100) : 100,
+                onTimePct: aCompleted.length ? Math.round((iOnTime / aCompleted.length) * 100) : 0,
                 avgLeadTimeDays: iLeadSamples ? (fTotalLeadDays / iLeadSamples).toFixed(1) : "0.0",
                 delayedOrBlocked: iDelayedOrBlocked,
                 monthlyDeliveries: aMonthlyDeliveries
@@ -358,19 +411,22 @@ sap.ui.define([
         /* ========================================================= */
         _updateTechnicalTab: function () {
             const oModel = this.getView().getModel("analytics");
-            const sProjectId = oModel.getProperty("/filters/techProjectId");
-            const sPeriod = oModel.getProperty("/filters/techPeriod");
+            const sProjectId = oModel.getProperty("/filters/techProjectId") || "ALL";
+            const sPeriod = oModel.getProperty("/filters/techPeriod") || "LATEST";
 
-            let aFiltered = this._rawData.techMetrics.filter((m) =>
-                sProjectId === "ALL" || m.project_ID === sProjectId
-            );
+            let aFiltered = this._rawData.techMetrics.filter((m) => {
+                const sItemProjectId = m.project_ID || (m.project && m.project.ID);
+                return sProjectId === "ALL" || sItemProjectId === sProjectId;
+            });
 
             if (sPeriod === "LATEST") {
                 const mLatestByProject = {};
                 aFiltered.forEach((m) => {
-                    const sExistingDate = mLatestByProject[m.project_ID]?.periodDate || "";
-                    if (!mLatestByProject[m.project_ID] || (m.periodDate || "") >= sExistingDate) {
-                        mLatestByProject[m.project_ID] = m;
+                    const sProjKey = m.project_ID || (m.project && m.project.ID) || m.ID;
+                    const iExistingTs = this._toTimestamp(mLatestByProject[sProjKey]?.periodDate);
+                    const iCurrentTs = this._toTimestamp(m.periodDate);
+                    if (!mLatestByProject[sProjKey] || iCurrentTs >= iExistingTs) {
+                        mLatestByProject[sProjKey] = m;
                     }
                 });
                 aFiltered = Object.values(mLatestByProject);
@@ -404,13 +460,16 @@ sap.ui.define([
 
             oModel.setProperty("/technicalTab", {
                 testCoveragePct: fCov,
+                testCoverageBarPct: this._clampPct(fCov),
                 testCoverageTarget: fCovTarget,
-                testCoverageState: fCov >= fCovTarget ? "Success" : "Warning",
+                testCoverageState: n === 0 ? "None" : (fCov >= fCovTarget ? "Success" : "Warning"),
                 buildOnTimePct: fBuild,
+                buildOnTimeBarPct: this._clampPct(fBuild),
                 buildTargetPct: fBuildTarget,
-                buildState: fBuild >= fBuildTarget ? "Success" : "Warning",
+                buildState: n === 0 ? "None" : (fBuild >= fBuildTarget ? "Success" : "Warning"),
                 stabilityPct: fStab,
-                stabilityState: fStab >= 90 ? "Success" : "Warning",
+                stabilityBarPct: this._clampPct(fStab),
+                stabilityState: n === 0 ? "None" : (fStab >= 90 ? "Success" : "Warning"),
                 rows: aRows
             });
         },
@@ -420,7 +479,7 @@ sap.ui.define([
         /* ========================================================= */
         _updateTeamsTab: function () {
             const oModel = this.getView().getModel("analytics");
-            const sTeamId = oModel.getProperty("/filters/teamId");
+            const sTeamId = oModel.getProperty("/filters/teamId") || "ALL";
 
             const aTeams = this._rawData.teams.filter((t) =>
                 sTeamId === "ALL" || t.ID === sTeamId
@@ -433,26 +492,49 @@ sap.ui.define([
                 iMembers += aMembers.filter((m) => !m.leftAt).length;
             });
 
-            const aCheckins = this._rawData.checkins.filter((c) =>
-                sTeamId === "ALL" || c.team_ID === sTeamId
-            );
+            const aCheckins = this._rawData.checkins.filter((c) => {
+                const sItemTeamId = c.team_ID || (c.team && c.team.ID);
+                return sTeamId === "ALL" || sItemTeamId === sTeamId;
+            });
             const fAvgMood = aCheckins.length
                 ? (aCheckins.reduce((acc, c) => acc + Number(c.mood || 0), 0) / aCheckins.length).toFixed(1)
                 : "0.0";
 
             const aGoals = this._rawData.goals
-                .filter((g) => sTeamId === "ALL" || g.team_ID === sTeamId)
-                .sort((a, b) => (a.periodDate || "").localeCompare(b.periodDate || ""));
+                .filter((g) => {
+                    const sItemTeamId = g.team_ID || (g.team && g.team.ID);
+                    return sTeamId === "ALL" || sItemTeamId === sTeamId;
+                })
+                .sort((a, b) => this._toTimestamp(a.periodDate) - this._toTimestamp(b.periodDate));
 
             const iTotalTarget = aGoals.reduce((acc, g) => acc + Number(g.targetDeliveries || 0), 0);
             const iTotalActual = aGoals.reduce((acc, g) => acc + Number(g.actualDeliveries || 0), 0);
             const iAchievedPct = iTotalTarget ? Math.round((iTotalActual / iTotalTarget) * 100) : 0;
 
-            const aGoalsChart = aGoals.map((g) => ({
-                periodLabel: sTeamId === "ALL" && g.team ? `${g.period} (${g.team.name})` : g.period,
-                targetDeliveries: Number(g.targetDeliveries || 0),
-                actualDeliveries: Number(g.actualDeliveries || 0)
-            }));
+            let aGoalsChart = [];
+            if (sTeamId === "ALL") {
+                const mByPeriod = {};
+                aGoals.forEach((g) => {
+                    const sPeriodKey = g.period || "Sem Período";
+                    if (!mByPeriod[sPeriodKey]) {
+                        mByPeriod[sPeriodKey] = {
+                            periodLabel: sPeriodKey,
+                            periodTs: this._toTimestamp(g.periodDate),
+                            targetDeliveries: 0,
+                            actualDeliveries: 0
+                        };
+                    }
+                    mByPeriod[sPeriodKey].targetDeliveries += Number(g.targetDeliveries || 0);
+                    mByPeriod[sPeriodKey].actualDeliveries += Number(g.actualDeliveries || 0);
+                });
+                aGoalsChart = Object.values(mByPeriod).sort((a, b) => a.periodTs - b.periodTs);
+            } else {
+                aGoalsChart = aGoals.map((g) => ({
+                    periodLabel: g.period,
+                    targetDeliveries: Number(g.targetDeliveries || 0),
+                    actualDeliveries: Number(g.actualDeliveries || 0)
+                }));
+            }
 
             oModel.setProperty("/teamsTab", {
                 activeTeams: aActiveTeams.length,
@@ -472,7 +554,8 @@ sap.ui.define([
             const sCategory = oModel.getProperty("/filters/skillCategory") || "ALL";
 
             const aFiltered = this._rawData.userSkills.filter((us) => {
-                const bUser = sUserId === "ALL" || us.user_ID === sUserId;
+                const sItemUserId = us.user_ID || (us.user && us.user.ID);
+                const bUser = sUserId === "ALL" || sItemUserId === sUserId;
                 const sSkillCat = us.skill ? us.skill.category : "";
                 const bCat = sCategory === "ALL" || sSkillCat === sCategory;
                 return bUser && bCat;
@@ -508,7 +591,7 @@ sap.ui.define([
                     deltaText: sDeltaText,
                     deltaState: sDeltaState,
                     deltaIcon: sDeltaIcon,
-                    lastUpdated: us.lastUpdated || "-"
+                    lastUpdated: this._formatDateBR(us.lastUpdated)
                 };
             });
 

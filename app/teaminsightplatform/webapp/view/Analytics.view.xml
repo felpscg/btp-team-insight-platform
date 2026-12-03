@@ -3,6 +3,7 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:f="sap.f"
+    xmlns:l="sap.ui.layout"
     xmlns:core="sap.ui.core"
     xmlns:viz="sap.viz.ui5.controls"
     xmlns:viz.data="sap.viz.ui5.data"
@@ -51,38 +52,53 @@
                             <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
                                 <GenericTile header="Projetos Ativos" subheader="Em execução" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent footer="Total: {analytics>/consolidated/totalProjects} projetos">
-                                        <NumericContent value="{analytics>/consolidated/activeProjects}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/consolidated/activeProjects}"
+                                            valueColor="{= ${analytics>/consolidated/activeProjects} > 0 ? 'Good' : 'Neutral' }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
 
                                 <GenericTile header="Entregas no Prazo" subheader="RF03 / RF05" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="Lead time médio: {analytics>/consolidated/avgLeadTimeDays} dias">
-                                        <NumericContent value="{analytics>/consolidated/onTimeRate}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/consolidated/onTimeRate}"
+                                            valueColor="{= ${analytics>/consolidated/onTimeRate} >= 80 ? 'Good' : (${analytics>/consolidated/onTimeRate} >= 50 ? 'Critical' : 'Error') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
 
                                 <GenericTile header="Clima das Equipes" subheader="Média Fibonacci (RF06)" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="pts" footer="{analytics>/consolidated/activeTeams} equipes ativas">
-                                        <NumericContent value="{analytics>/consolidated/avgMood}" valueColor="Neutral" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/consolidated/avgMood}"
+                                            valueColor="{= Number(${analytics>/consolidated/avgMood}) >= 8 ? 'Good' : (Number(${analytics>/consolidated/avgMood}) >= 5 ? 'Critical' : 'Neutral') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
 
                                 <GenericTile header="Metas Atingidas" subheader="Consolidado RF09" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="Baseado em TeamGoals">
-                                        <NumericContent value="{analytics>/consolidated/avgGoalsPct}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/consolidated/avgGoalsPct}"
+                                            valueColor="{= ${analytics>/consolidated/avgGoalsPct} >= 80 ? 'Good' : (${analytics>/consolidated/avgGoalsPct} >= 50 ? 'Critical' : 'Error') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
 
                                 <GenericTile header="Evolução de PDIs" subheader="Competências (RF07)" class="sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="{analytics>/consolidated/evolvedSkillsCount} de {analytics>/consolidated/totalSkillsCount} evoluíram">
-                                        <NumericContent value="{analytics>/consolidated/skillEvolutionRate}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/consolidated/skillEvolutionRate}"
+                                            valueColor="{= ${analytics>/consolidated/skillEvolutionRate} > 0 ? 'Good' : 'Neutral' }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                             </HBox>
 
-                            <!-- Gráficos Consolidados -->
-                            <HBox wrap="Wrap" renderType="Bare">
-                                <Panel headerText="Projetos por Status" width="49%" class="sapUiTinyMarginEnd sapUiSmallMarginBottom">
+                            <!-- Gráficos Consolidados em Grid Responsivo -->
+                            <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1" class="sapUiNoMargin">
+                                <Panel headerText="Projetos por Status">
                                     <viz:VizFrame
                                         id="vizConsolidatedProjects"
                                         vizType="donut"
@@ -106,7 +122,7 @@
                                     </viz:VizFrame>
                                 </Panel>
 
-                                <Panel headerText="Tarefas por Status" width="49%" class="sapUiSmallMarginBottom">
+                                <Panel headerText="Tarefas por Status">
                                     <viz:VizFrame
                                         id="vizConsolidatedTasks"
                                         vizType="column"
@@ -129,7 +145,7 @@
                                         </viz:feeds>
                                     </viz:VizFrame>
                                 </Panel>
-                            </HBox>
+                            </l:Grid>
                         </VBox>
                     </IconTabFilter>
 
@@ -163,17 +179,26 @@
                                 </GenericTile>
                                 <GenericTile header="Concluídas" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent>
-                                        <NumericContent value="{analytics>/projectsTab/completedTasks}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/projectsTab/completedTasks}"
+                                            valueColor="{= ${analytics>/projectsTab/completedTasks} > 0 ? 'Good' : 'Neutral' }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                                 <GenericTile header="No Prazo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="%">
-                                        <NumericContent value="{analytics>/projectsTab/onTimePct}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/projectsTab/onTimePct}"
+                                            valueColor="{= ${analytics>/projectsTab/onTimePct} >= 80 ? 'Good' : (${analytics>/projectsTab/onTimePct} >= 50 ? 'Critical' : 'Error') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                                 <GenericTile header="Bloqueadas / Atrasadas" class="sapUiTinyMarginBottom">
                                     <TileContent>
-                                        <NumericContent value="{analytics>/projectsTab/delayedOrBlocked}" valueColor="Error" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/projectsTab/delayedOrBlocked}"
+                                            valueColor="{= ${analytics>/projectsTab/delayedOrBlocked} > 0 ? 'Error' : 'Good' }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                             </HBox>
@@ -226,7 +251,7 @@
                                     selectedKey="{analytics>/filters/techPeriod}"
                                     items="{analytics>/techPeriodOptions}"
                                     change=".onTechFilterChange"
-                                    width="220px">
+                                    width="240px">
                                     <core:Item key="{analytics>key}" text="{analytics>text}"/>
                                 </Select>
                             </Toolbar>
@@ -239,7 +264,7 @@
                                         <Text text="{analytics>/technicalTab/testCoveragePct}% (Meta: {analytics>/technicalTab/testCoverageTarget}%)"/>
                                     </HBox>
                                     <ProgressIndicator
-                                        percentValue="{analytics>/technicalTab/testCoveragePct}"
+                                        percentValue="{analytics>/technicalTab/testCoverageBarPct}"
                                         displayValue="{analytics>/technicalTab/testCoveragePct}%"
                                         state="{analytics>/technicalTab/testCoverageState}"
                                         class="sapUiSmallMarginBottom"/>
@@ -249,7 +274,7 @@
                                         <Text text="{analytics>/technicalTab/buildOnTimePct}% (Meta: {analytics>/technicalTab/buildTargetPct}%)"/>
                                     </HBox>
                                     <ProgressIndicator
-                                        percentValue="{analytics>/technicalTab/buildOnTimePct}"
+                                        percentValue="{analytics>/technicalTab/buildOnTimeBarPct}"
                                         displayValue="{analytics>/technicalTab/buildOnTimePct}%"
                                         state="{analytics>/technicalTab/buildState}"
                                         class="sapUiSmallMarginBottom"/>
@@ -259,7 +284,7 @@
                                         <Text text="{analytics>/technicalTab/stabilityPct}%"/>
                                     </HBox>
                                     <ProgressIndicator
-                                        percentValue="{analytics>/technicalTab/stabilityPct}"
+                                        percentValue="{analytics>/technicalTab/stabilityBarPct}"
                                         displayValue="{analytics>/technicalTab/stabilityPct}%"
                                         state="{analytics>/technicalTab/stabilityState}"/>
                                 </VBox>
@@ -329,7 +354,10 @@
                             <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
                                 <GenericTile header="Equipes Ativas" subheader="RF06" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent>
-                                        <NumericContent value="{analytics>/teamsTab/activeTeams}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/teamsTab/activeTeams}"
+                                            valueColor="{= ${analytics>/teamsTab/activeTeams} > 0 ? 'Good' : 'Neutral' }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                                 <GenericTile header="Integrantes Ativos" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
@@ -339,12 +367,18 @@
                                 </GenericTile>
                                 <GenericTile header="Média de Clima" subheader="Check-ins" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="pts">
-                                        <NumericContent value="{analytics>/teamsTab/avgMood}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/teamsTab/avgMood}"
+                                            valueColor="{= Number(${analytics>/teamsTab/avgMood}) >= 8 ? 'Good' : (Number(${analytics>/teamsTab/avgMood}) >= 5 ? 'Critical' : 'Neutral') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                                 <GenericTile header="Objetivos Atingidos" subheader="RF09" class="sapUiTinyMarginBottom">
                                     <TileContent unit="%">
-                                        <NumericContent value="{analytics>/teamsTab/achievedPct}" valueColor="Good" withMargin="false"/>
+                                        <NumericContent
+                                            value="{analytics>/teamsTab/achievedPct}"
+                                            valueColor="{= ${analytics>/teamsTab/achievedPct} >= 80 ? 'Good' : (${analytics>/teamsTab/achievedPct} >= 50 ? 'Critical' : 'Error') }"
+                                            withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
                             </HBox>
