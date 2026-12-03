@@ -230,7 +230,21 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
                                     placeholder: oColumn.label
                                 });
                                 break;
-
+                            case "Edm.Binary":
+                            case "Edm.Stream":
+                                oField = new sap.ui.unified.FileUploader({
+                                    id: this.createId("dynamicFileUploader"),
+                                    width: "100%",
+                                    placeholder: "Selecione um arquivo (PDF, DOCX...)",
+                                    change: (oEvent) => {
+                                        const aFiles = oEvent.getParameter("files");
+                                        if (aFiles && aFiles.length > 0) {
+                                            this._selectedUploadFile = aFiles[0];
+                                            this.oContentModel.setProperty("/formData/fileName", aFiles[0].name);
+                                        }
+                                    }
+                                });
+                                break;
                             case "Edm.String":
                             default:
 
@@ -260,7 +274,15 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
                                             oColorPopover.openBy(oEvent.getSource());
                                         }
                                     });
-                                } else {
+                                } else if (oColumn.maxLength && oColumn.maxLength > 255) {
+    oField = new sap.m.TextArea({
+        value: sBindingPath,
+        placeholder: oColumn.label,
+        maxLength: oColumn.maxLength,
+        rows: 4,
+        width: "100%"
+    });
+} else {
                                     oField = new sap.m.Input({
                                         value: sBindingPath,
                                         placeholder: oColumn.label,

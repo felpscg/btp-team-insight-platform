@@ -20,13 +20,13 @@
 					</OverflowToolbar>
 				</f:content>
 				<f:actions>
-					<Button
+					<!-- <Button
 						text="Edit"
 						type="Emphasized"
 						press=".toggleAreaPriority" />
 					<Button
 						text="Delete"
-						type="Transparent" />
+						type="Transparent" /> -->
 				</f:actions>
 				<f:navigationActions>
 				</f:navigationActions>

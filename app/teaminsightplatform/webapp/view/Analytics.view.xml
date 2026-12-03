@@ -59,7 +59,7 @@
                                     </TileContent>
                                 </GenericTile>
 
-                                <GenericTile header="Entregas no Prazo" subheader="RF03 / RF05" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                <GenericTile header="Entregas no Prazo" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="Lead time médio: {analytics>/consolidated/avgLeadTimeDays} dias">
                                         <NumericContent
                                             value="{analytics>/consolidated/onTimeRate}"
@@ -68,7 +68,7 @@
                                     </TileContent>
                                 </GenericTile>
 
-                                <GenericTile header="Clima das Equipes" subheader="Média Fibonacci (RF06)" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                <GenericTile header="Clima das Equipes" subheader="Média Fibonacci" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="pts" footer="{analytics>/consolidated/activeTeams} equipes ativas">
                                         <NumericContent
                                             value="{analytics>/consolidated/avgMood}"
@@ -77,7 +77,7 @@
                                     </TileContent>
                                 </GenericTile>
 
-                                <GenericTile header="Metas Atingidas" subheader="Consolidado RF09" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                <GenericTile header="Metas Atingidas" subheader="Consolidado" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="Baseado em TeamGoals">
                                         <NumericContent
                                             value="{analytics>/consolidated/avgGoalsPct}"
@@ -86,7 +86,7 @@
                                     </TileContent>
                                 </GenericTile>
 
-                                <GenericTile header="Evolução de PDIs" subheader="Competências (RF07)" class="sapUiTinyMarginBottom">
+                                <GenericTile header="Evolução de PDIs" subheader="Competências" class="sapUiTinyMarginBottom">
                                     <TileContent unit="%" footer="{analytics>/consolidated/evolvedSkillsCount} de {analytics>/consolidated/totalSkillsCount} evoluíram">
                                         <NumericContent
                                             value="{analytics>/consolidated/skillEvolutionRate}"
@@ -352,7 +352,7 @@
                             </Toolbar>
 
                             <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
-                                <GenericTile header="Equipes Ativas" subheader="RF06" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                                <GenericTile header="Equipes Ativas" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
                                     <TileContent>
                                         <NumericContent
                                             value="{analytics>/teamsTab/activeTeams}"
@@ -373,7 +373,7 @@
                                             withMargin="false"/>
                                     </TileContent>
                                 </GenericTile>
-                                <GenericTile header="Objetivos Atingidos" subheader="RF09" class="sapUiTinyMarginBottom">
+                                <GenericTile header="Objetivos Atingidos" class="sapUiTinyMarginBottom">
                                     <TileContent unit="%">
                                         <NumericContent
                                             value="{analytics>/teamsTab/achievedPct}"
@@ -383,7 +383,7 @@
                                 </GenericTile>
                             </HBox>
 
-                            <Panel headerText="Objetivos Planejados vs. Entregas Realizadas (TeamGoals - RF09)" class="sapUiSmallMarginBottom">
+                            <Panel headerText="Objetivos Planejados vs. Entregas Realizadas" class="sapUiSmallMarginBottom">
                                 <viz:VizFrame
                                     id="vizTeamGoals"
                                     vizType="column"
@@ -445,7 +445,7 @@
                                 noDataText="Nenhuma competência encontrada para os filtros selecionados.">
                                 <headerToolbar>
                                     <Toolbar>
-                                        <Title text="Matriz de Evolução de Competências (RF07)" level="H3"/>
+                                        <Title text="Matriz de Evolução de Competências" level="H3"/>
                                     </Toolbar>
                                 </headerToolbar>
                                 <columns>

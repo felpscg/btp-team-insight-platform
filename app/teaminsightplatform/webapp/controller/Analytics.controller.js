@@ -1,5 +1,5 @@
 sap.ui.define([
-    "sap/ui/core/mvc/Controller",
+    "com/teaminsightplatform/controller/baseController",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/routing/History",
     "sap/m/MessageToast"
@@ -126,14 +126,15 @@ sap.ui.define([
         },
 
         onNavBack: function () {
-            const sPreviousHash = History.getInstance().getPreviousHash();
-            if (sPreviousHash !== undefined) {
-                window.history.go(-1);
-            } else {
-                const oRouter = this.getOwnerComponent().getRouter();
-                const sFallback = oRouter.getRoute("RouteMain") ? "RouteMain" : "main";
-                oRouter.navTo(sFallback, {}, true);
-            }
+            this._onNavBackPath("RouteMain");
+            // const sPreviousHash = History.getInstance().getPreviousHash();
+            // if (sPreviousHash !== undefined) {
+            //     window.history.go(-1);
+            // } else {
+            //     const oRouter = this.getOwnerComponent().getRouter();
+            //     const sFallback = oRouter.getRoute("RouteMain") ? "RouteMain" : "main";
+            //     oRouter.navTo(sFallback, {}, true);
+            // }
         },
 
         onRefresh: function () {

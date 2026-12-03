@@ -432,8 +432,7 @@
             "initiallyVisibleFields": "employee_ID,sender,type",
             "ignoreFieldsList": "ID,createdAt,createdBy,updatedAt,updatedBy",
             "routeId": "2"
-        },
-        {
+        }, {
             "idKey": "24",
             "title": "Documentação de Boas Práticas",
             "subtitle": "Repositório de Conhecimento",
@@ -441,7 +440,13 @@
             "label": "Wiki",
             "routes": null,
             "state": "Enabled",
-            "icon": "sap-icon://document"
+            "icon": "sap-icon://document",
+            "group": "_group3",
+            "size": "1x1",
+            "entity": "Guidelines",
+"initiallyVisibleFields": "title,category,owner_ID,lastUpdated,description,fileName,documentUrl",
+    "ignoreFieldsList": "ID,createdAt,createdBy,updatedAt,updatedBy,mediaType,content",
+    "routeId": "2"
         }
     ]
 }
